@@ -83,7 +83,7 @@ def skill_entry(s) -> dict:
 
 
 def find_skill(name: str, repo):
-    """Where the skill is: "repo" (the team repo's .claude/skills), "user" (this machine's shelves), or None."""
+    """Where the skill is: "repo" (the project repository's .claude/skills), "user" (this machine's shelves), or None."""
     if repo and (Path(repo).expanduser() / ".claude" / "skills" / name / "SKILL.md").is_file():
         return "repo"
     for shelf in SHELVES:
@@ -227,7 +227,8 @@ def main():
     url, token, board = endpoint()
     if a.send and (not url or not token):
         die("no capture token or URL: set ANDON_CAPTURE_TOKEN (Settings -> Connections -> Developer -> Capture "
-            "tokens on the board) and, if the agent config has no apiUrl, ANDON_CAPTURE_URL")
+            "tokens on the board) and, if the agent config has no apiUrl, ANDON_CAPTURE_URL; or add each card with "
+            "`andon add` and the notes this dry run prints (references/plan-to-cards.md, step 3)")
 
     plan, keys, results, group_ref = spec.get("plan", ""), {}, [], spec.get("group")
     titles = {c["key"]: c["title"] for c in cards}
@@ -275,7 +276,7 @@ def main():
         print(f"receipt: {receipt}")
         if any(x["status"] != 201 for x in results):
             sys.exit(1)
-        print("Next: check each card on the board (team, project, recipe stuck), then press Run or `andon run <KEY>`.")
+        print("Next: check each card on the board (project, goal and recipe stuck), then press Run or `andon run <KEY>`.")
 
 
 if __name__ == "__main__":

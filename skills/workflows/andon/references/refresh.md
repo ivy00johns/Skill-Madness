@@ -24,13 +24,16 @@ then the doc that explains it. Sort each change:
 
 | Change                                               | Update                                                       |
 | ---------------------------------------------------- | ------------------------------------------------------------ |
-| A CLI command or flag added, renamed or removed      | `board.md` / `machine-admin.md`, and mark it **(new)** until installed agents have it |
-| Capture fields or responses (`supabase/functions/capture`) | `board.md` capture section, `plan-to-cards.md`, `push_cards.py` |
+| A CLI command or flag (`cli.ts`), or `use-andon` (`andon-skill.ts`, `andon-skill-references.ts`) | Usually nothing: `use-andon` owns the CLI and ships with the agent. Fix only the commands this skill names itself (`plan-to-cards.md`, SKILL.md), and what SKILL.md says `use-andon` covers |
+| Capture fields or responses (`docs/reference/capture-api.md`, `apps/server/src/functions/http-fns.ts`) | `plan-to-cards.md`, `push_cards.py` |
 | How notes reach the prompt (`template.ts`, recipes)  | `plan-to-cards.md` "How a card reaches the run"; recheck the skills block |
 | Anything that gives a run skills (a new per-card skills design, capture fields, the run brief) | `plan-to-cards.md`, the skills block in `push_cards.py`, SKILL.md "Why skills go in the notes" |
-| Attention / Needs you API                            | `attention.md`                                               |
+| Attention / Needs you API, rooms (`instances/routes.ts`, `docs/guide/needs-you.md`, `docs/guide/rooms.md`) | `attention.md`, SKILL.md's opening paragraph |
 | Harness format or limits                             | `harness.md`, `build_harness.py`                             |
 | A new area the skill should know about               | Add the file to `watched` and a line to the routing table    |
+
+Don't copy CLI detail back into this skill to cover a gap in `use-andon`. That gap is a change to Andon's
+`andon-skill.ts`, where Andon's tests keep it true.
 
 **Skills are not an Andon feature.** Andon gives runs skills only through a team's harness; its per-card skills
 shelf was removed (andon PR #499). So the skills block in the notes is how this skill works, not a stopgap. If a
