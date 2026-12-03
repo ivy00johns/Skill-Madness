@@ -1,8 +1,8 @@
 ---
 name: andon
-version: 0.3.0
+version: 0.5.0
 description: |
-  Run work through a live Andon board (the kanban that dispatches cards to Claude Code, Codex and Gemini on your machines): push a plan's cards with the skills each run must load, read the board, answer what needs you, administer a machine, and refresh this skill when Andon changes. Trigger on "/andon", "put this plan on andon", "what needs me on andon", "why isn't my card running".
+  Put a Skill-Madness plan on a live Andon board as cards naming each run's skills, act on Needs you items the CLI can't, bundle skills as a harness, keep a self-hosted Andon current, and refresh this skill when Andon changes; defers to use-andon for the CLI. Use on "/andon", "put this plan on andon", "make a madness harness", "redeploy the NAS", "rebuild the app", "is #722 live".
 compatibility: "Any host with a shell and python3; the andon CLI on an enrolled machine, a capture token, or a connect token for the board's API"
 requires_agent_teams: false
 requires_claude_code: false
@@ -18,99 +18,71 @@ spawned_by: []
 
 # andon
 
-Andon is a kanban board for coding agents. A card that is run becomes a **run**: an agent daemon on one of the
-person's machines claims it, opens a worktree, starts Claude Code, Codex or Gemini in it with the card's title and
-notes as the prompt, and reports status, questions, permission requests and a final report back to the board. The
-person is pulled in only when a run needs them, through **Needs you** (the attention API).
+Andon is a board for coding agents. Its board shows **rooms** by stage (Exploring, Planning, Building, Verifying,
+Observing): a room is a piece of work whose own agent plans it, hands tasks to runs on the person's machines and asks
+the person only what is theirs to decide. A **card** is one unit of work a run picks up with nothing but its title and
+notes. The person is pulled in through **Needs you**.
 
-This skill works _with_ a live Andon, from any repo and any harness. It does not change Andon's code; inside
-`~/Work/andon`, that repo's own `andon-dev` and `andon-qe` skills cover that.
+This skill works _with_ a live Andon, from any repo and any harness. It does not change Andon's code; inside the
+Andon repository, its own `andon-dev` and `andon-qe` skills cover that.
 
-**The rule:** questions about the _state_ of the work (what's on the board, what's stuck, what needs the person,
-where a card will run) are answered by asking Andon through its CLI or API, never from memory, the Andon source, or a
-guess. Questions about how Andon _works_ are answered from its docs or code.
+## The CLI is `use-andon`'s job
 
-## The flow this skill serves
+Every machine with the Andon agent has a **`use-andon`** skill that the agent writes from its own build, and Andon's
+tests check every command and policy key it names against the CLI. It covers adding, reading, editing, moving and
+running cards, PR groups, what is running or waiting, this machine's agent (policy, accounts, providers, keys,
+tunnel), updating and restarting it, and importing and approving a harness.
 
-1. **`/madness`** routes the idea to `plan-builder`, which writes a plan whose components and features each name
-   the **skills** the work should use.
-2. **`/andon`** turns that plan into cards: one per buildable unit, each card's notes opening with a **Skills to use**
-   block, captured in dependency order (`references/plan-to-cards.md`, `scripts/push_cards.py`).
-3. The person (or `andon run <KEY>`) starts the cards; Andon runs them.
-4. From **any** harness, `/andon` reads the board and the Needs you list to say what's running, done, or waiting
-   (`references/board.md`, `references/attention.md`).
+For any of those, load `use-andon` (it is in `~/.claude/skills/use-andon/`, or the agent's own copy in
+`~/.local/share/andon/skills/use-andon/`) and follow it. Don't restate its commands here: this skill used to, and that
+copy went stale within weeks. If the machine has no agent (`andon` isn't on PATH), only `push_cards.py` and the
+attention API below work; say so.
 
-**Why skills go in the notes.** Andon has no per-card skills: its skills shelf (the card's Skill field,
-`use_skill`, Settings → Skills) is being removed (andon PR #499); skills are not an Andon feature. A run learns which skills
-to load only from its prompt, so the notes must say it, in the same words every time. `push_cards.py` writes that
-block; don't hand-write it. A harness (`references/harness.md`) still installs a fixed bundle of skills per team.
+**The rule:** questions about the _state_ of the work (what's on the board, what's stuck, what needs the person) are
+answered by asking Andon in this session, through its CLI or API, never from memory, the Andon source, or a guess.
+`andon --help` beats any file, this one included.
 
-## Andon moves fast: check before you trust this file
+## What this skill adds
 
-Every command here was checked against Andon `main` at the commit in `references/andon-pin.json`. The installed
-agent can be older than the source (the pin records both), and newer commands such as `andon run` and `-t`/`-g` on
-`andon add` only exist once the machine has updated.
+| The person wants to… | Read | Risk |
+| --- | --- | --- |
+| put a `plan-builder` plan (or any list of work) on the board, each card naming the skills its run should load | `references/plan-to-cards.md`, `scripts/push_cards.py` | Confirm the batch before sending |
+| answer Needs you items the CLI can't: allow or deny a permission, pick a question's answer, merge, snooze, dismiss | `references/attention.md` | Most actions need confirmation |
+| give Andon runs a fixed bundle of Skill-Madness skills | `references/harness.md`, `scripts/build_harness.py` | Approval is the person's call |
+| rebuild, redeploy, restart or update their self-hosted Andon; check a build has the merged PRs | `references/self-hosted-ops.md`, `scripts/andon_ops.sh` | Waits for idle; the ask is the yes |
+| bring this skill up to date with Andon | `references/refresh.md`, `scripts/check_drift.py` | Edits this skill only |
 
-1. Run `andon --help` (or `andon <command> --help`). The CLI's own help wins over this file. A command this skill
-   names that the help lacks means say so; don't invent a workaround.
-2. When a repo has a `.andon/` directory, read its `README.md` and `settings.json` first. It is the team's memory and
-   plans, and newer than this skill.
-3. Report what you ran and what it returned. "Andon says X" needs this session's output behind it.
-4. When the help and this skill disagree, or the person says "Andon changed", follow `references/refresh.md`.
+**Why skills go in the notes.** A card has its own Skills list, but only the board and a room's agent can set it:
+capture, `andon add` and the API can't. So a pushed card carries its skills in its notes, in the same words every
+time, and the run reads them as the first thing in its prompt. `push_cards.py` writes that block; don't hand-write
+it (`references/plan-to-cards.md` says when to move them to the Skills list instead).
 
-## Step 1: find out what you can reach
-
-Check these once per session, in order; use the first that works.
-
-| Check                                                                       | What it gives you                                                       |
-| --------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
-| `andon status` (retry with `ANDON_CONFIG_DIR=~/.andon/agent` if "not set up") | An enrolled machine: list, route, doctor, policy, accounts, harness, memory |
-| `ANDON_CAPTURE_TOKEN` set, `captureToken` in the agent config, or `~/.config/andon/capture.env` | Capture: add cards to the Backlog |
-| A connect token or a signed-in session for the board's `/api/v1`            | Needs you: read and act on attention items                              |
-
-- `andon status` prints the board URL; that is the board, wherever it's hosted (a laptop's `localhost:8787`, a NAS
-  over Tailscale, a hosted board). `andon profiles` (newer agents) lists the boards a machine is enrolled with when there are several;
-  `andon --profile <name> …` picks one.
-- A board can be alive but wedged: the process exists and HTTP hangs. Check with `curl -m 5 <board>/api/v1/info`;
-  when it hangs, say so rather than calling it healthy. Restarting a self-hosted board is an install-level action: ask.
-- If nothing works, stop and say what's missing and where the person gets it: `andon setup --url <board>` (the
-  board's installer), **Settings → Connections → Developer → Capture tokens**, or the board's connect flow. Never ask
-  for a token that may already be in the environment or the agent config; look first, and never print one.
-
-## Step 2: route the request
-
-| The person wants to…                                                                         | Read                          | Risk                            |
-| -------------------------------------------------------------------------------------------- | ----------------------------- | ------------------------------- |
-| put a plan (or one piece of work) on the board, with the skills each card should use          | `references/plan-to-cards.md` | Confirm the batch before sending |
-| see the board, start a card, know why a card runs where it does, check a machine              | `references/board.md`         | Low                             |
-| see or answer what needs them: questions, permissions, failed runs, PR problems               | `references/attention.md`     | Some actions need confirmation  |
-| set up or change a machine: enroll, policy, accounts, providers, keys, repos, tunnel, update  | `references/machine-admin.md` | Trust changes need confirmation |
-| give Andon runs these skills as a bundle: import Skill-Madness as a harness                   | `references/harness.md`       | Approval is the person's call   |
-| bring this skill up to date with Andon                                                        | `references/refresh.md`       | Edits this skill only           |
+**Cards or a room?** A list of cards suits work that is already planned: the plan names the pieces and their skills.
+When the person wants Andon to do the planning, that is a room, which they start with **Start work** on the board; no
+CLI or API call here starts one.
 
 ## What needs the person's yes first
 
-Andon exists to keep a human on the cord, so this skill never removes them from it. Ask before:
-
-- **Sending a batch of cards.** Show the dry run's list (titles, team/project, skills per card) and capture on a yes.
+- **Sending a batch of cards.** Show the dry run's list (titles, project › goal, skills per card) and send on a yes.
   One card the person just described needs no extra confirmation.
-- **Starting runs** (`andon run`) unless the person said to run them.
-- **Allowing a permission request, answering a question, replying on a card, or merging.** These act as the person on
-  a live run. Show the item (tool, input, card) and the exact action, then wait.
-- **Changing trust on a machine:** `policy trust-org`, `policy preset open`, `policy auto-merge on`,
-  `policy signatures off`, `keys approve`, `harness approve`. Each one widens what runs without a human.
-- **Anything that installs or re-runs the installer** (`andon setup`, `andon update`, `install-service`).
+- **Starting runs** (`andon run`, a move into Working) unless the person said to run them.
+- **Allowing a permission, answering a question, replying on a card, or merging.** These act as the person on live
+  work. Show the item (tool, input, card) and the exact action, then wait.
+- **Approving a harness** (`andon harness approve`) and every Tier 3 command in `use-andon`'s machine page.
+- **Rebuilding, redeploying or restarting** a self-hosted Andon when the person didn't ask for it. When they did, that
+  ask is the yes; `scripts/andon_ops.sh` still waits for live runs (`references/self-hosted-ops.md`).
 
-Reading the board, `route`, `doctor`, `status`, `list`, `groups`, and the attention list need no confirmation.
+Reading the board, `andon status`, `andon list`, `andon show`, `andon doctor` and the attention list need no
+confirmation.
 
 ## Anti-patterns
 
-| Anti-pattern                                                          | Why it fails                                                                       |
-| --------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
-| A card whose notes don't name its skills                              | The run picks its own approach; the plan's skill choices are lost                  |
-| Hand-writing the skills block, or putting it after the goal            | Runs read the top of the prompt first; the fixed wording is what makes them comply |
-| Answering "what's stuck?" from the Andon source or a deep-dive report | The board is live; the source describes what could happen, not what did            |
-| Hard-coding a flag from this file without checking `--help`           | The CLI changes weekly; a stale flag fails or, worse, does something else          |
-| Allowing a permission or merging because the run "obviously" needs it | That decision is the reason Andon pulls the person in                              |
-| Pointing `andon harness add` at the whole Skill-Madness repo          | It is over Andon's 600-file / 8 MB limit; build a bundle (`references/harness.md`) |
-| Editing Andon's code to work around a missing feature                 | Say what's missing; capture a card for it on the board if the person wants one     |
+| Anti-pattern | Why it fails |
+| --- | --- |
+| A card whose notes don't name its skills | The run picks its own approach; the plan's skill choices are lost |
+| Hand-writing the skills block, or putting it after the goal | Runs read the top of the prompt first; the fixed wording is what makes them comply |
+| Answering "what's stuck?" from the Andon source or a report | The board is live; the source describes what could happen, not what did |
+| Copying a command or flag from memory instead of `andon --help` / `use-andon` | The CLI changes weekly; a stale flag fails or does something else |
+| Allowing a permission or merging because the run "obviously" needs it | That decision is the reason Andon pulls the person in |
+| Pointing `andon harness add` at the whole Skill-Madness repo | It is over Andon's 600-file / 8 MB limit; build a bundle (`references/harness.md`) |
+| Editing Andon's code to work around a missing feature | Say what's missing; add a card for it on the board if the person wants one |

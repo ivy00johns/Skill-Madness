@@ -3,7 +3,7 @@
 
 It compares three things with references/andon-pin.json:
   1. commits on the Andon checkout's origin/main since the pinned commit that touch the watched files;
-  2. the CLI's usage lines (from apps/agent/src/cli.ts) at the pin and now;
+  2. the CLI's usage lines (apps/agent/src/cli.ts, and CARD_USAGE in andon-skill.ts) at the pin and now;
   3. the installed agent (`andon --version`) and the `andon <command>`s this skill names that its help lacks.
 
 Exit 0: nothing moved. Exit 1: drift to review (see references/refresh.md). Exit 2: couldn't check.
@@ -34,10 +34,24 @@ def usage_lines(text: str) -> list:
     """The `andon …` lines of the CLI's usage block, normalised."""
     out = []
     for line in text.splitlines():
-        s = line.strip().strip("`'\",")
+        s = re.sub(r"^[A-Za-z]+:\s*", "", line.strip()).strip("`'\",")  # CARD_USAGE's `add: 'andon add …',`
         if s.startswith("andon ") and USAGE_RE.match(s) and "${" not in s:
             out.append(re.sub(r"\s{2,}", "  ", s))
     return sorted(set(out))
+
+
+USAGE_FILES = ("apps/agent/src/cli.ts", "apps/agent/src/andon-skill.ts")
+
+
+def source_usage(repo: Path, ref: str) -> list:
+    """The usage lines at a ref, from every file that holds them (a file not there at that ref adds none)."""
+    lines = []
+    for f in USAGE_FILES:
+        try:
+            lines += usage_lines(git(repo, "show", f"{ref}:{f}"))
+        except RuntimeError:
+            pass
+    return sorted(set(lines))
 
 
 def commands(lines: list) -> set:
@@ -90,8 +104,8 @@ def main():
             print("\n".join(f"  {l}" for l in log.splitlines()[:40]) + ("\n  …" if n > 40 else ""))
             changed = git(repo, "diff", "--stat", f"{pin['commit']}..origin/main", "--", *pin["watched"]).strip()
             print("\n" + changed)
-        old = usage_lines(git(repo, "show", f"{pin['commit']}:apps/agent/src/cli.ts"))
-        new = usage_lines(git(repo, "show", "origin/main:apps/agent/src/cli.ts"))
+        old = source_usage(repo, pin["commit"])
+        new = source_usage(repo, "origin/main")
         gone, added = [l for l in old if l not in new], [l for l in new if l not in old]
         if gone or added:
             drift = True
