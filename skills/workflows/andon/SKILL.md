@@ -1,8 +1,8 @@
 ---
 name: andon
-version: 0.4.0
+version: 0.5.0
 description: |
-  Put a Skill-Madness plan on a live Andon board as cards that name the skills each run loads, answer what needs you through Andon's API, bundle skills as an Andon harness, and refresh this skill when Andon changes. Defers to the agent's use-andon skill for the CLI. Trigger on "/andon", "put this plan on andon", "what needs me on andon", "make a madness harness".
+  Put a Skill-Madness plan on a live Andon board as cards naming each run's skills, act on Needs you items the CLI can't, bundle skills as a harness, keep a self-hosted Andon current, and refresh this skill when Andon changes; defers to use-andon for the CLI. Use on "/andon", "put this plan on andon", "make a madness harness", "redeploy the NAS", "rebuild the app", "is #722 live".
 compatibility: "Any host with a shell and python3; the andon CLI on an enrolled machine, a capture token, or a connect token for the board's API"
 requires_agent_teams: false
 requires_claude_code: false
@@ -49,11 +49,13 @@ answered by asking Andon in this session, through its CLI or API, never from mem
 | put a `plan-builder` plan (or any list of work) on the board, each card naming the skills its run should load | `references/plan-to-cards.md`, `scripts/push_cards.py` | Confirm the batch before sending |
 | answer Needs you items the CLI can't: allow or deny a permission, pick a question's answer, merge, snooze, dismiss | `references/attention.md` | Most actions need confirmation |
 | give Andon runs a fixed bundle of Skill-Madness skills | `references/harness.md`, `scripts/build_harness.py` | Approval is the person's call |
+| rebuild, redeploy, restart or update their self-hosted Andon; check a build has the merged PRs | `references/self-hosted-ops.md`, `scripts/andon_ops.sh` | Waits for idle; the ask is the yes |
 | bring this skill up to date with Andon | `references/refresh.md`, `scripts/check_drift.py` | Edits this skill only |
 
-**Why skills go in the notes.** Andon has no per-card skills (its skills shelf was removed, andon PR #499). A run
-learns which skills to load only from its prompt, so the card's notes must say it, in the same words every time.
-`push_cards.py` writes that block; don't hand-write it.
+**Why skills go in the notes.** A card has its own Skills list, but only the board and a room's agent can set it:
+capture, `andon add` and the API can't. So a pushed card carries its skills in its notes, in the same words every
+time, and the run reads them as the first thing in its prompt. `push_cards.py` writes that block; don't hand-write
+it (`references/plan-to-cards.md` says when to move them to the Skills list instead).
 
 **Cards or a room?** A list of cards suits work that is already planned: the plan names the pieces and their skills.
 When the person wants Andon to do the planning, that is a room, which they start with **Start work** on the board; no
@@ -67,6 +69,8 @@ CLI or API call here starts one.
 - **Allowing a permission, answering a question, replying on a card, or merging.** These act as the person on live
   work. Show the item (tool, input, card) and the exact action, then wait.
 - **Approving a harness** (`andon harness approve`) and every Tier 3 command in `use-andon`'s machine page.
+- **Rebuilding, redeploying or restarting** a self-hosted Andon when the person didn't ask for it. When they did, that
+  ask is the yes; `scripts/andon_ops.sh` still waits for live runs (`references/self-hosted-ops.md`).
 
 Reading the board, `andon status`, `andon list`, `andon show`, `andon doctor` and the attention list need no
 confirmation.

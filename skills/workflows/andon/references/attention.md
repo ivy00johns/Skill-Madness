@@ -2,7 +2,7 @@
 
 Checked against the Andon commit in `andon-pin.json` (`apps/server/src/instances/routes.ts`). This API is served by the
 portable backend (`apps/server`) and is what the board's **Needs you** inbox and the desktop app use. (The org-scoped
-`GET /api/v1/attention/items` in `docs/api.md` is a different, raw list; use the one below.) It exists for what the
+`GET /api/v1/attention/items` in Andon's `docs/reference/api.md` is a different, raw list; use the one below.) It exists for what the
 CLI can't do: `use-andon`'s `needs-you.md` covers reading the board and replying or retrying from the CLI.
 
 An **attention item** is anything waiting on the human: a question a run asked, a tool permission it requested, a
@@ -73,7 +73,9 @@ curl -sS -X POST "$ANDON_URL/api/v1/attention/action" \
 The server runs the same SQL the board's tiles call, as the person. A `reply` also sends `"text": "…"`. The answer is
 `{"ok": true, "message": ""}` on success; a message means it couldn't be done. Say so; don't retry with a different
 action. Auth is `Authorization: Bearer <connect token>` from another origin, or the board's session cookie from the
-board's own origin.
+board's own origin. A connect token works only while the server has connecting instances turned on
+(`ANDON_INSTANCE_CONNECT`); with it off the call answers `403`, and only a signed-in session (the board or the desktop
+app) can read and act.
 
 | `action`              | Applies to                | What it does                                                               | Confirm first?                  |
 | --------------------- | ------------------------- | -------------------------------------------------------------------------- | ------------------------------- |

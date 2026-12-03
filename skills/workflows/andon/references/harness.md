@@ -7,8 +7,9 @@ them. The run records the bundle's hash, so runs can be compared by the harness 
 bundle for it.
 
 Rules below mirror the Andon commit in `andon-pin.json` (`packages/shared/src/harness.ts`, `apps/agent/src/harness.ts`).
-A harness belongs to a **project**, and it is the only way Andon itself installs skills for a run (andon PR #499
-removed the per-card skills shelf). For skills that differ per card, use the notes (`plan-to-cards.md`).
+A harness belongs to a **project**, and it is the only way Andon itself installs skills for a run: a card's Skills list
+only names skills the machine or the repository already has. For skills that differ per card, use the notes
+(`plan-to-cards.md`).
 
 ## Why a build step
 

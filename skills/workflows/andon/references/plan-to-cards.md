@@ -5,13 +5,16 @@ each card's notes telling the run which skills to load. Checked against the Ando
 
 ## How a card reaches the run
 
-- A card's **title and notes are the run's prompt**, rendered into the recipe's template (`{{title}}`, `{{notes}}`).
-  Captured notes pass through as instructions. A card made from a tracker issue has its notes fenced as untrusted
+- A card's **title and notes are in the run's brief**, the same for every kind of run; the recipe adds only its
+  procedure. Captured notes pass through as instructions. A card made from a tracker issue has its notes fenced as untrusted
   data, so **never put the skills block on such a card**; capture a new card instead and link the issue with `url`.
 - A card isn't a room. The board shows it in the stage matching its column (Backlog shows in Exploring), and a run
   works it once someone starts it. Capturing never starts a run.
-- Andon has no per-card skills (andon PR #499 removed the skills shelf). The notes are the only way to tell a run
-  which skills to use.
+- A card has its own **Skills** list (the card's Details on the board; a room's agent fills it for the tasks it hands
+  off), and the run's brief turns it into a *Skills to use* block. Capture, `andon add` and `/api/v1` can't set that
+  list, so this skill writes the same request into the notes. A person who wants Andon's own handling (a run held
+  when no machine has a listed skill, Claude Code reminded of an unused one) moves the names to the card's Skills list
+  on the board.
 - A plain Claude Code run sees skills by name: the repository's `.claude/skills` and `~/.claude/skills` (symlinks
   from `/sync-skills` are fine). Codex sees `~/.agents/skills`. A run under a harness gets its own skills folder with
   only the harness's skills, so the block also says where to read each `SKILL.md`.
@@ -26,7 +29,7 @@ its `.claude/skills`. Write `cards.json` beside the plan:
 ```json
 {
   "team": "Web",
-  "project": "Login revamp",
+  "initiative": "Login revamp",
   "recipe": "code-change",
   "group": null,
   "plan": "docs/plans/login-revamp.md in the project's repo",
@@ -53,12 +56,15 @@ its `.claude/skills`. Write `cards.json` beside the plan:
 ```
 
 The field names are the capture API's, which keep Andon's older words: **`team` is the project** (a repository on
-the board) and **`project` is a goal inside it** (what `andon projects` lists; every project has a General one).
+the board), **`initiative`** is the initiative inside it (`andon add -p` and `andon list -p` take the same), and
+**`project` is a goal**, the older planning level `andon projects` lists. Use `initiative`; `project` is ignored when
+both are given.
 
 | Field | Level | Meaning |
 | --- | --- | --- |
-| `team`, `project` | file, card | The project and the goal inside it, by exact name (or id) as `andon teams` / `andon projects` print them. A goal alone brings its project |
-| `recipe` | file, card | Recipe **slug**: `code-change` (the default when left out), `bug`, `app-new`, `generic` |
+| `team`, `initiative` | file, card | The project and the initiative inside it, by name (or id). An initiative alone brings its project. A name that matches nothing refuses the capture, and the `400` lists the names there are |
+| `project` | file, card | A goal (the older level), as `andon projects` prints them. Only when the board has no initiative for the work |
+| `recipe` | file, card | Recipe **slug**, as `andon recipes` lists them; `code-change` when left out. An unknown or archived slug refuses the capture |
 | `template` | file, card | A card template's name; a name that matches nothing refuses the capture |
 | `repo` | file | The project repository's local checkout; its `.claude/skills` count as installed for the name check |
 | `group` | file | `null` for separate cards and PRs; `"new"` for one planned PR group holding every card, in order; or an open group's name |
@@ -77,7 +83,7 @@ python3 skills/workflows/andon/scripts/push_cards.py cards.json          # print
 ```
 
 It refuses unknown skill names, cycles, and unknown `depends_on` keys. Show the person a short list (title,
-project › goal, recipe, skills) and send on a yes.
+project › initiative, recipe, skills) and send on a yes.
 
 ## Step 3: send
 
@@ -91,18 +97,20 @@ python3 skills/workflows/andon/scripts/push_cards.py cards.json --send
   ignores the receipt and captures everything.
 - Auth: a **capture token** (`ANDON_CAPTURE_TOKEN`, the agent config's `captureToken`, or
   `~/.config/andon/capture.env`). The URL is the agent config's `apiUrl` + `/functions/v1/capture` unless
-  `ANDON_CAPTURE_URL` is set. The person makes a token on the board (Settings → Connections → Developer → Capture
-  tokens); never ask for it in the chat or print it.
+  `ANDON_CAPTURE_URL` is set. The person makes a token on the board (Settings → Connections → Capture tokens); never
+  ask for it in the chat or print it.
 - No token, but the agent is here: `andon add` captures as the person who enrolled the machine and needs none. Add
-  each card with the notes the dry run printed (`andon add "<title>" -n "$(cat <notes file>)" -t <project> -p <goal>
+  each card with the notes the dry run printed (`andon add "<title>" -n "$(cat <notes file>)" -t <project> -p <initiative>
   -r <recipe> --json`), in the dry run's order, putting each new key into the later cards' "Depends on".
+- `400`: a project, initiative, recipe or template name matches nothing; the error says which and lists the real
+  names. Fix `cards.json` and `--send` again to resume.
 - `401`: the token is wrong or for another board (a token belongs to one board). `429`: over 30 a minute; wait a
   minute and `--send` again to resume.
 
 ## Step 4: check what landed
 
-A project or goal name that matches nothing still files the card, without an error. After sending, run
-`andon list --json` (or open each link) and confirm each card's project › goal and recipe.
+A name that matches nothing refuses its card, so what landed is filed where `cards.json` said. Read the receipt's
+links (or `andon list -p <initiative> --json`) to show the person the keys.
 
 ## Step 5: start them
 
@@ -115,5 +123,6 @@ A project or goal name that matches nothing still files the card, without an err
 
 **Start work** on the board turns one sentence into a room whose agent plans the work, splits it into tasks, hands
 them to runs and follows them through review and merge. Use it when the person wants Andon's own plan rather than
-this one; its tasks carry no skills block unless the person tells the room's agent which skills to use. Nothing here
+this one. The room's agent gives each task its own skills, from what the task's machine has and the repository's own;
+tell it which Skill-Madness skills to prefer if they matter. Nothing here
 can start a room.
