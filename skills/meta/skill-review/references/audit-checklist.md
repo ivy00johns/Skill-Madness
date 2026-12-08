@@ -115,6 +115,15 @@ These check whether a skill is written for the model actually running it. See th
   / "do not truncate, produce it in full" block is a prior-model tactic; on the Claude 5
   family output laziness is far less common, so keep the block only where a *measured*
   truncation failure exists for this skill, not by default.
+- [ ] **Harness scaffolding the model outgrew** (Anthropic's 2026-12-08 unhobbling
+  post; detail in `model-adaptation/references/harness-unhobbling.md`). Flag:
+  "double-check / re-verify after each step" rituals; a reviewer or evaluator run after
+  every step rather than once on finished work; delegation the skill *requires* rather
+  than offers with a reason; fixed step sequences where order doesn't matter; boosters
+  ("be extra careful", IMPORTANT/CRITICAL) standing in for an effort setting; and, for
+  loops, hidden or starvation-sized budgets, no visible time, or no way for an
+  unattended run to report a broken environment. Don't flag hard backstops (caps, HITL
+  before irreversible actions) or gates and narrow tools that enforce a real boundary.
 - [ ] **Cross-vendor (DeepSeek) hygiene.** The skill targets a declared DeepSeek run but
   emits Anthropic-only mechanics: `claude-*` model IDs as required tiers, `xhigh`/`medium`
   effort (DeepSeek maps both to `high`), a "reroute to Opus" fallback, or an instruction

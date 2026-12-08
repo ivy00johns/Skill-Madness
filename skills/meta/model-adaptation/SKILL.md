@@ -1,6 +1,6 @@
 ---
 name: model-adaptation
-version: 1.7.4
+version: 1.8.0
 description: >-
   Adapt a prompt, skill, brief or agent scaffold when the model or host changes
   (new Claude version, DeepSeek, GPT, Gemini, Freebuff, unknown runtime): what
@@ -39,6 +39,8 @@ section below; the patterns are written to outlive it.
 
 Source of record: Anthropic's [Prompting Claude Fable 5](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-fable-5)
 and [Prompting best practices](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices);
+for harness structure, [Unhobbling agent harnesses](https://claude.dev/blog/unhobbling-agent-harnesses/)
+(2026-12-08, Bucket D below);
 for DeepSeek runs, the [DeepSeek API docs](https://api-docs.deepseek.com/quick_start/pricing/)
 and [Thinking Mode](https://api-docs.deepseek.com/guides/thinking_mode/).
 Re-fetch these when a new model generation ships — that's the trigger to update this skill.
@@ -82,7 +84,8 @@ This is the *only* part meant to age. The patterns below it are durable; these f
 |---|---|---|
 | **Fable 5** | Frontier (Claude 5 family) | Long-horizon autonomy (multi-day runs), strong first-shot correctness, dispatches parallel subagents readily, high bug-finding recall. Runs safety classifiers (offensive cyber, bio/life-sciences, frontier-LLM development, reasoning-extraction) → can return `stop_reason: "refusal"`. Adaptive thinking only; no extended-thinking budgets; summarized-only thinking output. |
 | **Mythos 5** | Frontier sibling (Claude 5 family) | Same family, same prompting patterns and refusal behavior as Fable 5. Everything here that says "Fable 5" applies to Mythos 5 unless a future note says otherwise. |
-| **Opus 4.8** | Prior baseline **and the fallback target** | The model a refused Claude 5 request should reroute to. Prompts/skills tuned for it are the ones this skill helps you prune. |
+| **Opus 5 / Opus 5.5** | Current Opus line | Checks its own work unprompted (from Opus 5), so verification rituals are pure cost. Opus 5.5: thinking is always on; instructions to write out reasoning may get the request declined; highly responsive to elapsed time when the harness shows it. (Unhobbling post, 2026-12-08.) |
+| **Opus 4.8** | Prior baseline **and the fallback target** | The model a refused Claude 5 request should reroute to (re-check the current fallback target against the Opus 5.5 migration guide). Thinking was off by default here; prompts/skills tuned for it are the ones this skill helps you prune. |
 
 ### DeepSeek landscape (cross-vendor entry)
 
@@ -138,8 +141,9 @@ Full drop-in instructions and where each plugs into the 5-part loop contract:
 | **Longer turns by default** | A single request can run minutes; autonomous runs, hours | Structure harnesses to check **asynchronously** (scheduled/poll), not block; lengthen timeouts; add progress indicators |
 | **Ground progress claims** | Long runs can emit *fabricated* status reports | Instruct: audit each progress claim against an actual tool result before reporting it (distinct from the anti-*gamed-gate* rule loops already have) |
 | **Don't end a turn on a promise** | Deep in a run, the model can say "I'll now run X" with no tool call, or pause to ask when it has enough | Add a last-paragraph self-check + an autonomous-operation reminder to the loop prompt |
-| **Context-budget reassurance** | Surfacing a token countdown makes the model prematurely summarize / suggest a new session | Don't show the model raw budget counts; if you must, add "you have ample context, don't stop" |
-| **Fresh-context verifier** | Fresh verifiers beat self-critique | **Already covered** — `loop-controller`'s GAN / Plan-Generate-Evaluate evaluator is exactly this. Cite it; don't reinvent |
+| **Real resource signals** | Hidden limits leave the model unable to pace; a too-small budget shown as a countdown makes it ration and hand off | Show honest elapsed time and the enforced allowance, sized for the whole task; say "finish fast" or "use what's there"; the harness still enforces the cap |
+| **Final completion check** | Fresh verifiers beat self-critique, but per-step reviewers now measure as pure cost | `loop-controller`'s fresh-context evaluator, run on finished work against completion criteria (plus irreversible boundaries), not after every step |
+| **Report-a-problem channel** | Unattended agents work around a broken environment instead of saying so | Give unattended loops a `report_problem` tool or a surfaced `blocked` state entry |
 | **Send-to-user tool** | Long async agents need to surface verbatim content mid-turn | Give the agent a client-side `send_to_user` tool + elicitation language |
 | **Effort as the primary dial** | Effort trades intelligence/latency/cost; low effort on Claude 5 can beat xhigh on prior models | Pick effort per task: `high` default, `xhigh` for the hardest, `medium`/`low` for routine |
 
@@ -151,6 +155,19 @@ Full drop-in instructions and where each plugs into the 5-part loop contract:
 | **Effort per wave/role** | Effort is the main capability dial, not just the ultracode switch | Set `xhigh` for the hardest agent (contracts, adversarial verify), `low`/`medium` for routine (docs, mechanical edits) | `orchestrator` runtime section |
 | **Refusal reroute contract** | A flagged agent returns `stop_reason: "refusal"` and reroutes to Opus 4.8 | Treat as expected routing; **configure** the server/client fallback rather than assuming it; note the security-agent implication | `orchestrator` + `references/refusal-and-fallback.md` |
 | **State the boundaries / don't over-refactor at high effort** | At high effort the model may tidy/refactor beyond the ask, or act when only asked to assess | When the ask is a question or a "thinking out loud", the deliverable is the assessment — report and stop; scope refactors to the task | `orchestrator` coordination rules |
+
+### Bucket D — Harness unhobbling (enforced in `orchestrator` / `loop-controller` / `skill-review`)
+
+Anthropic's [Unhobbling agent harnesses](https://claude.dev/blog/unhobbling-agent-harnesses/)
+(2026-12-08): structure that once patched a model limit becomes a ceiling once the model
+outgrows it. Nine anti-patterns: **verification rituals**, **per-step reviewers**,
+**reasoning scaffolds**, **fixed process rules**, **narrow tools**, **mandatory delegation
+and fixed roles**, **undersized budgets**, **no sense of time**, and **boosters**
+(IMPORTANT/MUST/CRITICAL; raise effort before adding words). The move in each case is
+the goal, the why and completion criteria, with one final check. Keep hard limits as
+backstops and keep narrow tools or gates that enforce a real boundary. Measurements,
+per-pattern moves and the map onto this toolkit's own structure (orchestrator roster,
+mandatory QE, phase guide) are in **`references/harness-unhobbling.md`**.
 
 ## Model & effort tiering (the cost doctrine)
 
@@ -331,10 +348,18 @@ Run this checklist against an existing skill/harness (or the whole toolkit) on a
    refusal risk — rewrite it.
 4. **Check the long-run scaffolding.** For any loop/autonomous skill, confirm the
    `references/long-run-hygiene.md` patterns are wired: evidence-backed progress, the
-   last-paragraph check, context-budget reassurance, effort selection, send-to-user.
+   last-paragraph check, honest resource signals (time + allowance), a final rather than
+   per-step verifier, effort selection, send-to-user, report-a-problem.
 5. **Check the coordination scaffolding.** For the orchestrator, confirm effort-per-wave,
-   async/long-lived subagents, and the refusal→fallback contract.
-6. **Re-benchmark, don't assume.** If the skill has a plugin-eval suite, run `skill-eval`
+   async/long-lived subagents, the refusal→fallback contract, and that delegation is
+   offered with a reason rather than required (Bucket D).
+6. **Run the host audits.** In Claude Code, `/doctor prompt-audit` covers CLAUDE.md and
+   skills. For custom harnesses, `/claude-api prompt-audit` covers prompts, tool
+   descriptions and skills, and `/claude-api harness-audit` covers harness code (it
+   also flags unattended harnesses with no report-a-problem tool). Treat findings as
+   candidates to measure, not edits to apply blind, and walk Bucket D for anything the
+   audits don't reach (fixed roles, mandatory gates, per-step review).
+7. **Re-benchmark, don't assume.** If the skill has a plugin-eval suite, run `skill-eval`
    on the old and pruned versions (Δ is with-skill minus without-skill, under a cap you
    set). Otherwise re-run its `skill-creator` evals with and without the pruned instructions. Keep the cut only if quality holds or improves —
    the model updating its own approach on the fly is often better than the old rule.
@@ -347,6 +372,10 @@ Run this checklist against an existing skill/harness (or the whole toolkit) on a
   provider-relative tiering instantiation, the image-proxy status, and the audit
   additions for DeepSeek runs. Read when a project declares DeepSeek, or when
   adapting any skill for DeepSeek execution.
+- `references/harness-unhobbling.md` — the nine harness anti-patterns from Anthropic's
+  2026-12-08 post with their measured costs, the move for each, the host audit commands,
+  and which parts of this toolkit (orchestrator roster, mandatory QE, phase guide) are
+  still open against them. Read when auditing any harness, loop or orchestrator.
 - `references/refusal-and-fallback.md` — the four Claude 5 classifier domains, the
   `reasoning_extraction` landmine in depth (what trips it, the symptom, the fix, how to
   audit for it), the `stop_reason: "refusal"` contract, and server-side vs client-side
@@ -355,8 +384,9 @@ Run this checklist against an existing skill/harness (or the whole toolkit) on a
 - `references/long-run-hygiene.md` — the long-running-agent behavioral patterns with
   drop-in instruction text (verbatim from Anthropic where they published it) and where
   each plugs into `loop-controller`'s 5-part contract: async turns, evidence-backed
-  progress, last-paragraph check, context-budget reassurance, the send-to-user tool,
-  effort tiers, and user-facing readability. Read when authoring or migrating any loop.
+  progress, last-paragraph check, honest resource signals (§5), final-check
+  verification (§6), the send-to-user and report-a-problem tools, effort tiers, and
+  user-facing readability. Read when authoring or migrating any loop.
 - `references/model-effort-tiering.md` — the aging half of the tiering doctrine: the
   priced Anthropic ladder (model IDs, $/1M, effort support), the output-token asymmetry
   and billing-surface table, provider-relative instantiation, the current image-proxy

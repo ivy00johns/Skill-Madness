@@ -1,6 +1,6 @@
 ---
 name: self-healing-loop
-version: 1.1.1
+version: 1.1.2
 description: >-
   Watch CI or production errors on a cadence; when an actionable error appears,
   trace the root cause, fix it in a branch, verify the signal passes, and open a
@@ -159,8 +159,9 @@ contract (drop-in text: `model-adaptation` → `references/long-run-hygiene.md`)
   clean-log entry recorded, or a human paged at the HITL boundary; never with
   "I'll diagnose this next tick" and no triage.
 - **Budget is a harness decision** — a poll loop that fires around the clock
-  adds up; enforce the ceiling from `.claude/profile.yaml` in the harness and
-  keep countdowns away from the working tick.
+  adds up; enforce the ceiling from `.claude/profile.yaml` in the harness, and
+  show the tick its honest remaining allowance rather than a shrinking countdown
+  (`long-run-hygiene.md` §5).
 - **Effort per tick** — quiet-tick polls run at `low`/`medium`; escalate to
   `high`/`xhigh` only inside an actionable diagnose/fix cycle (tiering:
   `model-adaptation`).

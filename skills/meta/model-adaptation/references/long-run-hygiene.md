@@ -6,7 +6,7 @@ The behavioral patterns a long-running or autonomous agent needs on the Claude 5
 plugs into* `loop-controller`'s 5-part loop contract (trigger / action / proof / memory /
 stop). Read when authoring or migrating any loop or autonomous harness.
 
-Anthropic source: [Prompting Claude Fable 5](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-fable-5).
+Anthropic sources: [Prompting Claude Fable 5](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-fable-5); [Unhobbling agent harnesses](https://claude.dev/blog/unhobbling-agent-harnesses/) (2026-12-08), which revised §5 and §6.
 
 ## Contents
 
@@ -14,8 +14,8 @@ Anthropic source: [Prompting Claude Fable 5](https://platform.claude.com/docs/en
 2. Effort as the primary dial
 3. Ground progress claims (anti-fabrication)
 4. Don't end a turn on a promise (early-stopping guard)
-5. Context-budget reassurance
-6. Fresh-context verifier (already in `loop-controller`)
+5. Resource signals: real limits, sized for the task
+6. Fresh-context verifier: one final check, not a per-step ritual
 7. Send-to-user tool
 8. Give the reason, not only the request
 9. Readability when talking to the user
@@ -120,40 +120,59 @@ the task is done is fine; asking permission before doing agreed work is not.
 human is genuinely required (see the HITL-before-irreversible guardrail), not on a
 self-manufactured pause.
 
-## 5. Context-budget reassurance
+## 5. Resource signals: real limits, sized for the task
 
-**What changed.** In very long sessions the model can suggest a new session, offer to
-summarize and hand off, or trim its own work — most often when the harness shows it a
-**remaining-token countdown**.
+**What changed.** Two failure modes, one cause. A *tight* budget shown as a countdown
+makes the model ration: in Anthropic's support-desk benchmark a 6,000-token budget
+for a 12-ticket shift had Claude write hand-off notes nothing picked up, and late-shift
+tickets resolved fell to 41% (100% at 40,000 tokens). A run with *no* sense of its
+limits is the opposite failure: it starts work it can't finish, or stops early. Opus
+5.5 is highly responsive to elapsed time when the harness shows it, which helps it pace
+itself and its subagents. (Source: [Unhobbling agent harnesses](https://claude.dev/blog/unhobbling-agent-harnesses/),
+2026-12-08.)
 
-**The move.** Avoid surfacing explicit context-budget counts to the model where possible.
-This is a real tension for loops: `loop-controller`'s budget guardrail watches `/cost` for
-*enforcement*, but that number should drive the harness's stop decision, **not** be shown
-to the model as a countdown. If the harness must show it, add reassurance (drop-in):
+**The move.**
 
-```text
-You have ample context remaining. Do not stop, summarize, or suggest a new session on
-account of context limits. Continue the work.
-```
-
-**Plugs into:** `stop`/`memory` — budget enforcement stays a *harness* decision reading
-externalized state; the model keeps working. (Externalizing state to disk, which loops
-already do, is what makes it safe to *not* show the model the countdown.)
-
-## 6. Fresh-context verifier (already in `loop-controller`)
-
-**What changed.** Separate, fresh-context verifier subagents outperform self-critique.
-
-**The move.** This is already `loop-controller` Step 2's **fresh-context evaluator** — the
-GAN / Plan-Generate-Evaluate pattern, spawned with no Write/Edit tools, blind to how the
-work was built. Nothing to add; cite it. For long runs, make verification *periodic*:
+- **Show the real limits the model should plan around:** elapsed and remaining
+  wall-clock time, and the token or cost allowance, when they are the ones the harness
+  will enforce. Don't hide them and don't invent stricter ones.
+- **Size the budget to the task.** If the honest allowance is too small for the work,
+  raise it or shrink the scope; a model shown a starvation budget will cut corners.
+- **Say whether to finish quickly or use what's available.**
+- **Keep the hard limit as a harness backstop.** `loop-controller` guardrail 2 still
+  enforces the cap outside the model; showing the number doesn't replace enforcing it.
+- **If the model stops early anyway,** name the kinds of stop to avoid. Required
+  approvals (HITL gates) still apply. Drop-in:
 
 ```text
-Establish a method for checking your own work at an interval as you build. Run this every
-[interval], verifying your work with subagents against the specification.
+Elapsed: [time] of [limit]. Token allowance: [used] of [cap]. This allowance is
+sized for the whole task, so use it; don't stop, summarize or suggest a new session
+to save context. Stop only when the completion criteria hold, a required approval
+is needed, or you hit the limit.
 ```
 
-**Plugs into:** `proof` — the subjective-bar grader, run at intervals, not just at the end.
+**Plugs into:** `stop`/`memory`. The harness enforces the cap from externalized state;
+the model sees the same honest numbers and plans with them. Externalized state is what
+makes a mid-task stop resumable if the cap does land.
+
+## 6. Fresh-context verifier: one final check, not a per-step ritual
+
+**What changed.** Separate, fresh-context verifiers outperform self-critique, but
+*where* you run them has moved. Opus 4.5 needed an evaluator after each build stage;
+from Opus 4.6 one final completion check was enough, and from Opus 5 the model checks
+its own work unprompted. Anthropic measured a reviewer on every tool call at +89% cost
+and a "re-check after each action" ritual at +23% cost, both with no accuracy gain.
+
+**The move.** This is `loop-controller` Step 2's **fresh-context evaluator** (no
+Write/Edit tools, blind to how the work was built). Run it against **finished work and
+clear completion criteria**, send specific failures back, and cap retries. Don't add
+"double-check your work" instructions or intermediate review steps. `/goal` in Claude
+Code and dynamic workflows in Managed Agents give you the final check natively. The
+exception is a checkpoint that guards something irreversible (a deploy, a migration,
+a published artifact): that gate stays, because it protects a boundary rather than
+re-checking the model's reasoning.
+
+**Plugs into:** `proof`, at completion (or at an irreversible boundary), not on a timer.
 
 ## 7. Send-to-user tool
 
@@ -192,6 +211,14 @@ model's reasoning — that's the `reasoning_extraction` landmine (see `refusal-a
 
 **Plugs into:** `action` — mid-turn user surfacing without breaking the loop; the async
 complement to a loop that otherwise only speaks by ending its turn for HITL.
+
+**For unattended runs, add a report-a-problem channel too.** An agent with no one
+watching needs a way to say its *task or environment* is broken (a missing file, a
+failing credential, a tool that fails silently) instead of working around it or
+quietly giving up. A sibling tool such as `report_problem` with `{ "problem": string,
+"blocking": boolean }` works, as does a structured `blocked` entry in the loop's state
+file that the harness surfaces. `/claude-api harness-audit` flags unattended harnesses
+that lack one. (Source: [Unhobbling agent harnesses](https://claude.dev/blog/unhobbling-agent-harnesses/).)
 
 ## 8. Give the reason, not only the request
 
@@ -234,11 +261,11 @@ completes.
 |---|---|
 | **trigger** | Async/poll check-ins (1); give-the-reason framing (8) |
 | **action** | Effort selection (2); send-to-user (7); readable summaries (9) |
-| **proof** | Evidence-backed progress (3); periodic fresh-context verifier (6) |
-| **memory** | Externalized state that makes budget reassurance safe (5); progress traced to tool results (3) |
-| **stop** | Last-paragraph / autonomous-operation guard (4); budget as a harness decision, not a model-facing countdown (5) |
+| **proof** | Evidence-backed progress (3); final fresh-context completion check (6) |
+| **memory** | Externalized state that makes a capped stop resumable (5); progress traced to tool results (3) |
+| **stop** | Last-paragraph / autonomous-operation guard (4); honest, adequately sized limits the model can see, enforced by the harness (5) |
 
 When you author a loop, walk this table: for each contract line, confirm the relevant
 hygiene is wired. A loop that fills in the 5 parts but ignores this table will still
-converge — it just fabricates status, stops on a promise, or quits early on a phantom
-context worry on the way there.
+converge — it just fabricates status, stops on a promise, or quits early because it
+misjudged its limits on the way there.

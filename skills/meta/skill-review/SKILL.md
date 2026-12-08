@@ -1,6 +1,6 @@
 ---
 name: skill-review
-version: 1.4.0
+version: 1.4.1
 argument-hint: skill-name or 'all'
 description: >-
   Audit skills for quality, consistency and triggering: 'all' for an ecosystem

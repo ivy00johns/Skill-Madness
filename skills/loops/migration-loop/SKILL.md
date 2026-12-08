@@ -1,6 +1,6 @@
 ---
 name: migration-loop
-version: 1.1.1
+version: 1.1.2
 description: >-
   Migrate an enumerated set of targets one per iteration: transform, verify the
   suite stays green, checkpoint, mark done, until every target is migrated and a
@@ -192,9 +192,10 @@ A long migration is exactly where the Claude 5 long-run rules earn their keep
 - **Don't end an iteration on a promise** — each iteration ends with a target
   migrated, committed, and flipped, or at a declared stop condition; never with
   "next I'll migrate X" and no edit.
-- **Budget is a harness decision** — read caps from `.claude/profile.yaml`;
-  don't show the model a countdown, and don't let a long set trigger
-  summarize-and-quit — the checklist externalizes exactly where to resume.
+- **Budget is enforced by the harness, shown honestly** — read caps from
+  `.claude/profile.yaml`, size them for the whole set, and show the model the
+  real allowance rather than a starvation countdown; the checklist externalizes
+  exactly where to resume (`long-run-hygiene.md` §5).
 - **Effort per iteration** — mechanical transforms run at `medium`/`low`;
   reserve `high`/`xhigh` for a transform that reds the suite (tiering:
   `model-adaptation`).
