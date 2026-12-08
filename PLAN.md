@@ -49,6 +49,7 @@ FUTURE overlaps are narrowed, not wholesale promoted: UA-19 extends F3/F5's smal
 
 Items move here on ship. Format: `<ref> (date) — <one-line summary>`.
 
+- **UH-1 harness-unhobbling doctrine** (2026-12-08) — folded Anthropic's "Unhobbling agent harnesses" post into `model-adaptation` (Bucket D + `references/harness-unhobbling.md`), revised the long-run hygiene (honest resource and time signals, one final check rather than per-step review, a report-a-problem channel), and mirrored it in `loop-controller`, three loops and the `skill-review` checklist. Orchestrator structure (UH-2..4) is open for an owner decision.
 - **UF-2 accessibility-audit** (2026-10-27) — new workflow skill for WCAG 2.2 AA / Section 508 / ADA audits (axe scanner, manual checks, content pass, ACR/VPAT draft), linked into frontend-, qe- and docs-agent, ui-brief, render-sanity, playwright and orchestrator routing; catalog 79 → 80. Evals and two unverified regulatory facts stay open on the ledger row.
 - **Universal-audit Sol review** (2026-10-05, isolated uncommitted worktree) — repaired evaluation proof/isolation/holdout leakage, fail-closed capability/export boundaries, executable resource/capture bounds, scoped consent and mechanical loop budget/freeze controls. **31 rows locally implemented; UA-19 open**, live model cells NOT RUN, independent QE UNVERIFIED. The [review](docs/reviews/2026-10-universal-audit/10-sol-review.md) records actual verification and limits; no paid call, real-HOME install, commit/push/PR or production mutation.
 
