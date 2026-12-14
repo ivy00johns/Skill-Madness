@@ -239,7 +239,7 @@ cmd_rebuild_app() {
   if (( ! DRY )); then
     ( cd "$BUILD_WORKTREE/apps/desktop" && RUSTUP_TOOLCHAIN=${RUST_TOOLCHAIN:-} pnpm build:app:local ) > "$log" 2>&1 || {
       # The bundle step can fail on a busy disk image after the .app is already built.
-      grep -Eo 'couldn.t unmount "disk[0-9]+"' "$log" | grep -Eo 'disk[0-9]+' | while read -r dk; do hdiutil detach "/dev/$dk" || true; done
+      grep -Eo 'couldn.t unmount "disk[0-9]+"' "$log" | grep -Eo 'disk[0-9]+' | while read -r dk; do hdiutil detach "/dev/$dk" || true; done || true  # no match is the usual case: go on to print the log
       grep -q 'Resource busy' "$log" || { tail -30 "$log"; exit 1; }
     }
     git -C "$BUILD_WORKTREE" checkout -q -- apps/desktop/src-tauri/local/README.md 2>/dev/null || true
