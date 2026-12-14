@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
 """Turn a plan's cards into Andon cards whose notes tell the run which skills to load.
 
-Andon gives a run the card's title and notes as its prompt, and it has no per-card skills (andon PR #499 removed the
-skills shelf), so the skills a run must load go in the notes, as the first thing it reads. This script writes that
+Andon gives a run the card's title and notes as its prompt. A card's own Skills list can't be set by capture, the CLI
+or the API (only on the board, or by a room's agent), so the skills a run must load go in the notes, as the first
+thing it reads. This script writes that
 block the same way every time, checks the names exist, and captures the cards.
 
 Input is a JSON file (see references/plan-to-cards.md for the full shape):
 
-  {"team": "Web", "project": "Login revamp", "recipe": "code-change", "group": null,
+  {"team": "Web", "initiative": "Login revamp", "recipe": "code-change", "group": null,
    "plan": "docs/plans/login.md", "repo": "~/Work/web",       # optional: also look in <repo>/.claude/skills
    "cards": [{"key": "api", "title": "Add the session endpoint", "goal": "...", "where": "...",
               "done": ["..."], "skills": [{"name": "contract-author", "why": "spec first"}, "fix-until-green"],
@@ -69,8 +70,8 @@ def endpoint() -> tuple:
     cfg, env = agent_config(), capture_env()
     token = os.environ.get("ANDON_CAPTURE_TOKEN") or cfg.get("captureToken") or env.get("ANDON_CAPTURE_TOKEN")
     url = os.environ.get("ANDON_CAPTURE_URL") or env.get("ANDON_CAPTURE_URL")
-    if not url and (cfg.get("apiUrl") or cfg.get("supabaseUrl")):
-        url = f"{(cfg.get('apiUrl') or cfg.get('supabaseUrl')).rstrip('/')}/functions/v1/capture"
+    if not url and cfg.get("apiUrl"):
+        url = f"{cfg['apiUrl'].rstrip('/')}/functions/v1/capture"
     return url, token, cfg.get("boardUrl")
 
 
@@ -83,7 +84,7 @@ def skill_entry(s) -> dict:
 
 
 def find_skill(name: str, repo):
-    """Where the skill is: "repo" (the team repo's .claude/skills), "user" (this machine's shelves), or None."""
+    """Where the skill is: "repo" (the project repository's .claude/skills), "user" (this machine's shelves), or None."""
     if repo and (Path(repo).expanduser() / ".claude" / "skills" / name / "SKILL.md").is_file():
         return "repo"
     for shelf in SHELVES:
@@ -227,7 +228,8 @@ def main():
     url, token, board = endpoint()
     if a.send and (not url or not token):
         die("no capture token or URL: set ANDON_CAPTURE_TOKEN (Settings -> Connections -> Developer -> Capture "
-            "tokens on the board) and, if the agent config has no apiUrl, ANDON_CAPTURE_URL")
+            "tokens on the board) and, if the agent config has no apiUrl, ANDON_CAPTURE_URL; or add each card with "
+            "`andon add` and the notes this dry run prints (references/plan-to-cards.md, step 3)")
 
     plan, keys, results, group_ref = spec.get("plan", ""), {}, [], spec.get("group")
     titles = {c["key"]: c["title"] for c in cards}
@@ -245,6 +247,7 @@ def main():
             die(f'"{c["title"]}" notes are {len(notes)} chars; split the card')
         body = {k: v for k, v in {
             "title": c["title"], "notes": notes, "team": c.get("team", spec.get("team")),
+            "initiative": c.get("initiative", spec.get("initiative")),
             "project": c.get("project", spec.get("project")), "recipe": c.get("recipe", spec.get("recipe")),
             "template": c.get("template", spec.get("template")), "group": group_ref, "url": c.get("url"),
         }.items() if v}
@@ -275,7 +278,7 @@ def main():
         print(f"receipt: {receipt}")
         if any(x["status"] != 201 for x in results):
             sys.exit(1)
-        print("Next: check each card on the board (team, project, recipe stuck), then press Run or `andon run <KEY>`.")
+        print("Next: start them in dependency order: the card's Run button, or `andon run <KEY>`.")
 
 
 if __name__ == "__main__":

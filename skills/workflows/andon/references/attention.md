@@ -2,7 +2,8 @@
 
 Checked against the Andon commit in `andon-pin.json` (`apps/server/src/instances/routes.ts`). This API is served by the
 portable backend (`apps/server`) and is what the board's **Needs you** inbox and the desktop app use. (The org-scoped
-`GET /api/v1/attention/items` in `docs/api.md` is a different, raw list; use the one below.)
+`GET /api/v1/attention/items` in Andon's `docs/reference/api.md` is a different, raw list; use the one below.) It exists for what the
+CLI can't do: `use-andon`'s `needs-you.md` covers reading the board and replying or retrying from the CLI.
 
 An **attention item** is anything waiting on the human: a question a run asked, a tool permission it requested, a
 failed run, a PR problem, an output to review, or a run that ran out of usage credits. Andon exists so the person is
@@ -14,8 +15,8 @@ pulled in only for these. Treat each one as theirs.
 curl -sS "$ANDON_URL/api/v1/attention" -H "Authorization: Bearer $ANDON_CONNECT_TOKEN"
 ```
 
-The response is `{"api": 1, "rows": [...]}`, covering every org the person belongs to (cards in a Done column and
-items triage kept quiet are left out). A row, as returned on 2026-10-30:
+The response is `{"api": 1, "rows": [...]}`, covering every org the person belongs to (items on cards in a Done or
+Backlog column are left out). A row, as returned on 2026-10-30:
 
 ```json
 {
@@ -72,7 +73,9 @@ curl -sS -X POST "$ANDON_URL/api/v1/attention/action" \
 The server runs the same SQL the board's tiles call, as the person. A `reply` also sends `"text": "…"`. The answer is
 `{"ok": true, "message": ""}` on success; a message means it couldn't be done. Say so; don't retry with a different
 action. Auth is `Authorization: Bearer <connect token>` from another origin, or the board's session cookie from the
-board's own origin.
+board's own origin. A connect token works only while the server has connecting instances turned on
+(`ANDON_INSTANCE_CONNECT`); with it off the call answers `403`, and only a signed-in session (the board or the desktop
+app) can read and act.
 
 | `action`              | Applies to                | What it does                                                               | Confirm first?                  |
 | --------------------- | ------------------------- | -------------------------------------------------------------------------- | ------------------------------- |
@@ -88,7 +91,13 @@ board's own origin.
 "Confirm first" means: put the exact item and action in front of the person and wait for a yes in this
 conversation. A general "handle my attention items" covers `snooze`; it does not cover `allow` or `merge`.
 
+## A room's questions
+
+A room's agent asks the person through the room: its questions and decisions wait in the room's Decisions and show in
+Needs you on the room's card. Answer those in the room, on the board; give the person the card link and, when you
+have one, your recommendation.
+
 ## Without the API
 
-On a Supabase-only board there is no `/api/v1`. Say so, give the person the board link for the card, and offer to
-read the board with `andon list` instead. Don't call the database's RPCs directly with a service key.
+When the call fails (no connect token, the server is down), say so, give the person the board link for the card, and
+offer to read the board with `andon list` instead. Don't call the database's RPCs directly with a service key.

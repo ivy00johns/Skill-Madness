@@ -1,20 +1,23 @@
 {
-  "commit": "8d64fa04",
-  "date": "2026-11-10",
-  "installed_agent": "0.2.11",
+  "commit": "621bd41d",
+  "date": "2026-12-03",
+  "installed_agent": "2026.1203.164419",
   "watched": [
     "apps/agent/src/cli.ts",
+    "apps/agent/src/andon-skill.ts",
+    "apps/agent/src/andon-skill-references.ts",
     "apps/agent/src/harness.ts",
-    "apps/agent/src/mcp-server.ts",
-    "supabase/functions/capture/index.ts",
+    "apps/server/src/functions/http-fns.ts",
     "apps/server/src/instances/routes.ts",
     "packages/shared/src/harness.ts",
+    "docs/reference/capture-api.md",
+    "docs/machines/harnesses.md",
+    "docs/guide/needs-you.md",
+    "docs/guide/rooms.md",
+    "docs/guide/start-work.md",
+    "packages/shared/src/card-brief.ts",
     "packages/shared/src/template.ts",
-    "docs/capture.md",
-    "docs/harnesses.md",
-    "docs/work-model.md",
-    "docs/start-work.md",
-    "docs/api.md",
-    "docs/andon-directory.md"
+    "apps/agent/src/recipes-skill.ts",
+    "deploy/compose/README.md"
   ]
 }
