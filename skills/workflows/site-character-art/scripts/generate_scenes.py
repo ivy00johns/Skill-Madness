@@ -128,6 +128,8 @@ def main():
             pick = promoted_or_latest(inv, r)
             if pick and (root / pick).is_file():
                 refs.append(root / pick)
+            elif a.dry_run and any(s["scene"] == r for s in plan["scenes"]):
+                refs.append(p)  # planned but not rendered yet: fine for a dry run
             else:
                 sys.exit(f"{name}: reference '{r}' is neither a file under graphics/ nor a rendered scene")
         version = next_version(inv, name)

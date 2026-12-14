@@ -60,7 +60,7 @@ def to_cutout(im, thresh=14):
 
 
 def to_alpha(im):
-    rgb = im.convert("RGB")
+    rgb = _levels(im.convert("RGB"), BLACK_POINT)
     lum = rgb.convert("L").point(lambda v: 255 if v >= RAMP else int(v * 255 / RAMP))
     rgba = rgb.copy()
     rgba.putalpha(lum)

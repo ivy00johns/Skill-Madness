@@ -37,11 +37,12 @@ Plain files under `public/`. Copy these shapes; fill copy and art from the profi
         <p class="note">In private testing.</p></div>
     </section>
     <section class="moment" id="how" data-moment>
-      <div class="moment-stage"><img class="art moment-art" data-mover src="/art/board.webp" …></div>
-      <div class="moment-copy">
-        <div class="beat" data-beat="0,0.25"><h2 class="section-heading lit">…</h2><p class="lede lit">…</p></div>
-        … four beats …
-        <p class="caption lit">Illustrative. <Name> is still being built.</p>
+      <div class="moment-stage"><img class="art moment-art" data-mover src="/art/board.webp" …>
+        <div class="moment-copy"><!-- inside the sticky stage, or the beats scroll away before they light -->
+          <div class="beat" data-beat="0,0.25"><h2 class="section-heading lit">…</h2><p class="lede lit">…</p></div>
+          … four beats …
+          <p class="caption lit">Illustrative. <Name> is still being built.</p>
+        </div>
       </div>
     </section>
     <section class="static"><div class="copy"><h2 class="section-heading lit">…</h2><p class="lede lit">…</p></div>
@@ -231,6 +232,25 @@ p {
     scroll-behavior: smooth;
   }
 }
+/* reduced motion: no pinning; the four beats stack in normal flow */
+@media (prefers-reduced-motion: reduce) {
+  .moment,
+  .moment-stage {
+    height: auto;
+  }
+  .moment-stage,
+  .moment-copy,
+  .beat {
+    position: static;
+  }
+  .beat {
+    transform: none;
+    margin-block: 4rem;
+  }
+  .beat::before {
+    display: none;
+  }
+}
 @media (width <= 860px), (aspect-ratio <= 1) {
   /* collapse the stage: H1 → art → pitch; beats at top; clamp() sizes from the profile */
 }
@@ -246,8 +266,7 @@ p {
 The shape below is the minimum. It reads layout on every scroll frame (`getBoundingClientRect` per
 lit element), which drops frames on long pages. Prefer the cached-geometry version: measure on
 load/resize, light static text once from its own section's `[data-light]`, and per frame write only
-transforms, opacity and the moving beats' `--lx/--ly` (see SKILL.md step 5;
-`~/Work/fathom-site/public/main.js` is a worked example).
+transforms, opacity and the moving beats' `--lx/--ly` (see SKILL.md step 5).
 
 ```js
 const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -341,7 +360,7 @@ A preview is the default target; production and domains only on an explicit ask.
 | `img` with `naturalWidth === 0`                                                        | none     | none                                     |
 | `document.documentElement.scrollWidth <= innerWidth`                                   | yes      | yes                                      |
 | H1 visible above the fold, field visible in the hero                                   | yes      | yes (field within the first 1.5 screens) |
-| the four beats reach `--on: 1` at some scroll position                                 | yes      | yes                                      |
+| each beat reaches `--on: 1` while its box is inside the viewport                       | yes      | yes                                      |
 | the field submits to the configured endpoint, or shows the honest "not wired yet" note | yes      | yes                                      |
 | axe wcag2aa / wcag21aa violations                                                      | 0        | 0                                        |
 | frame timing while wheel-scrolling the moment, p95                                     | ≤ 17ms   | ≤ 17ms                                   |
