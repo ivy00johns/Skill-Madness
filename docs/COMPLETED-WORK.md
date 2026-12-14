@@ -1,6 +1,6 @@
 # Completed Work — Tactical Archive
 
-**Last updated:** 2026-10-05
+**Last updated:** 2026-12-14
 **Companions:** [`docs/REMAINING-WORK.md`](REMAINING-WORK.md) (open ledger — the to-do list), [`PLAN.md`](../PLAN.md) (strategic roadmap + closure log)
 
 > **What this is.** The append-only tactical archive: every ledger item that reached
@@ -13,9 +13,22 @@
 > ID prefixes (stable, never reused): `RF` reference-file gaps · `TM` thinking-move
 > additions · `PR` process additions · `CL` cleanup · `FA` functional-audit findings ·
 > `SR` full-library review findings · `MT` model & effort tiering · `UF` user-feedback
-> findings · `RV` offline-window review findings · `MR` maxed-out-window review findings · `DV` deep-dive vendor review findings (2026-08-03).
+> findings · `RV` offline-window review findings · `MR` maxed-out-window review findings · `DV` deep-dive vendor review findings (2026-08-03) ·
+> `DR` agent-engineering research findings (2026-10-25).
 
 ---
+
+## Closed 2026-10-30 — agent-engineering research (`DR-2`–`DR-5`, `DR-7`, `DR-8`)
+
+Shipped October 30–31 and swept here on 2026-12-14. DR-3, DR-4 and DR-5 were still marked
+open in the ledger although their PRs had merged. DR-1 and DR-6 stay open.
+
+- **DR-2** `[done · P2 · wave — · installer]` — **Agent Skills (`.agents/skills/`) install target.** 2026-10-25: new `agent-skills` host. The converter writes the six-field core through `standard_export.py`; the installer copies to `~/.agents/skills/`, the user scope OpenAI's Codex docs list (repos use `.agents/skills/`; same-name skills don't merge, so don't install on a machine that already hand-links them). It's wired through install-state, resource delivery and the capability resolver, with 4 new bats tests. Verified with a real install into a throwaway HOME: 54 skills, scripts included. Relates to F1. *(Closed: PR #97, 2026-10-31.)*
+- **DR-3** `[done · P2 · wave — · installer]` — **Send the Antigravity converter through `standard_export.py`.** `convert_antigravity` writes its own extra keys (`risk`, `source`, `date_added`), while only `convert_gemini_cli` runs the spec-clean export. Gemini CLI consumer service reportedly ended 2026-06-18 (unverified), which makes Antigravity the main Google path. *(Closed: PR #90, 2026-10-30. `risk`, `source` and `date_added` now sit under `metadata`; a test holds the top level to the core fields.)*
+- **DR-4** `[done · P2 · wave — · ci]` — **Free eval tier in CI.** Add `skill_eval.py lint` for every skill with plugin-eval cases to `lint-skills.yml`. No paid runs in CI; any paid smoke step needs separate approval and a `--max-cost-usd`. Depends on PR #87. *(Closed: PR #89, 2026-10-30. No skill has plugin-eval cases yet, so the CI step currently checks 0 suites.)*
+- **DR-5** `[done · P3 · wave — · loops]` — **Report-only stage on the loop adoption ladder.** Mostly covered already: `loop-controller` Step 2 is default-FAIL with a fresh-context evaluator, and `references/safety.md` has a three-stage ladder (attended → evaluator → unattended) matching the report's L1–L3. The missing piece is the report's L0/L1, a stage where the loop runs but only proposes. Add it as Stage 0. Complements F9 (`autonomy-profile`). *(Closed: PR #91, 2026-10-30. Stage 0 is in `loop-controller/references/safety.md`.)*
+- **DR-7** `[done · P3 · wave — · skills/hygiene]` — **Check skills that duplicate the harness.** Checked 2026-10-25: `context-manager` writes handoff files and doesn't reimplement compaction. Its compaction guide now says to let the host compact and to hand off to a fresh session on purpose. No skill reimplements `/loop` / `/goal`; `loop-controller` routes to them. *(Closed: PR #92, 2026-10-30.)*
+- **DR-8** `[done · P3 · wave — · security]` — **Audit `allowed-tools` grants.** Audited 2026-10-25 for Bash, the broadest grant. Three skills granted it but never run a command, so it was removed: `claude-design-brief`, `interactive-doc`, `context-manager`. The other Bash grants back documented commands or bundled scripts. A tool left out of the list still works with a normal permission prompt; it just isn't pre-approved. *(Closed: PR #93, 2026-10-30.)*
 
 ## Corrected closure 2026-10-05 — universal audit
 
