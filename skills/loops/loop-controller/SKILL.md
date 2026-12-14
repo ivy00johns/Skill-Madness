@@ -1,6 +1,6 @@
 ---
 name: loop-controller
-version: 1.6.2
+version: 1.7.0
 description: >-
   The harness every loop skill builds on: a verifiable stop condition, the
   mandatory guardrails (iteration cap, enforced budget, no-progress detection),
@@ -304,12 +304,15 @@ loop needs:
   no tool call, or pause to ask when it already has enough. `/goal` + Stop-hooks catch this
   mechanically (Step 1); add the prompt-level last-paragraph self-check and, for unattended
   runs, the autonomous-operation reminder so the agent doesn't lean on the hook.
-- **Don't surface the budget countdown to the model.** Guardrail 2's budget is a
-  **harness** stop signal, enforced outside the model — not something to show the
-  model. Seeing a remaining-token countdown makes the Claude 5 family prematurely summarize,
-  offer to hand off, or trim its own work. Read the budget from externalized state (Step 4)
-  and decide in the harness; if a count must be visible, add the "you have ample context,
-  continue" reassurance.
+- **Show real limits, sized for the task.** Guardrail 2's budget is enforced in the
+  harness, outside the model, and that doesn't change. What changed: hiding limits
+  leaves the model unable to pace itself, while a too-tight budget shown as a countdown
+  makes it ration and hand off. Show the model the honest elapsed time and the allowance
+  the harness will enforce, size that allowance for the whole task, and say whether to
+  finish fast or use what's available. Drop-in text is in `long-run-hygiene.md` §5.
+- **Give unattended loops a way to report a broken task or environment** (missing
+  file, failing credential, silent tool failure): a `report_problem` tool or a
+  `blocked` entry in the state file that the harness surfaces (§7).
 - **Model & effort per iteration.** Effort is the primary intelligence/latency/cost dial: `high`
   default, `xhigh` for the hardest proof/verify steps, `medium`/`low` for routine passes.
   Set it explicitly per iteration rather than relying on the API default.
@@ -325,8 +328,10 @@ loop needs:
   refusal landmine; see `model-adaptation`).
 
 The fresh-context evaluator (Step 2) is itself one of these patterns — the guide's
-"fresh verifiers beat self-critique" — so it's already wired; just run it *periodically*
-on a long build, not only at the end.
+"fresh verifiers beat self-critique" — so it's already wired. Run it on finished work
+against the completion criteria (and at any irreversible boundary), not after every
+step: per-step reviewers and "double-check" rituals measured as pure cost on Opus 5-era
+models (`long-run-hygiene.md` §6).
 
 ## Comprehension debt — the human-side stop condition
 

@@ -1,6 +1,6 @@
 ---
 name: babysit
-version: 1.1.1
+version: 1.1.2
 description: >-
   Keep an open PR healthy on a schedule: poll for review activity, auto-address
   bot and Copilot nits and routine rebases, re-run the gate, until the PR is
@@ -149,8 +149,9 @@ its contract, not inherited ambience (drop-in text: `model-adaptation` →
   while the user is away — the HITL checkpoints above are the only sanctioned
   pauses.
 - **Budget is a harness decision** — the cost ceiling reads from externalized
-  state (`.claude/profile.yaml`); don't surface a remaining-token countdown to
-  the working pass, and never summarize-and-quit on a phantom context worry.
+  state (`.claude/profile.yaml`); show the pass its real, adequately sized
+  allowance (not a starvation countdown), and don't summarize-and-quit on a
+  phantom context worry (`long-run-hygiene.md` §5).
 - **Effort per pass** — routine nit/rebase passes run at `medium`/`high`;
   reserve `xhigh` for a genuinely hard finding (tiering: `model-adaptation`).
 
