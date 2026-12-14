@@ -12,7 +12,7 @@ re-measure before cutting anything load-bearing.
 
 | Anti-pattern | What Anthropic measured | The toolkit move | Enforced in |
 |---|---|---|---|
-| **Verification rituals** ("double-check your work") | Re-lookup after each action: +23% cost, no accuracy gain | Cut the instruction; check finished work against completion criteria | `skill-review`; `long-run-hygiene.md` §6 |
+| **Verification rituals** ("double-check your work") | Re-lookup after every refund or escalation: +23% cost, no accuracy gain | Cut the instruction; check finished work against completion criteria | `skill-review`; `long-run-hygiene.md` §6 |
 | **Per-step reviewers** | Reviewer on every tool call: +89% cost, no gain | One final fresh-context check (`/goal`, dynamic workflows); keep gates only at irreversible boundaries | `loop-controller` Step 2; `orchestrator` wave gates |
 | **Reasoning scaffolds** (`<brainstorm>`, "think" tools, "write out your reasoning") | Mostly redundant since interleaved thinking; on Opus 5.5 may get the request declined | Same as the refusal landmine in `SKILL.md`: delete them | `skill-review`; `references/refusal-and-fallback.md` |
 | **Fixed process rules** | Claude Code cut >80% of its system prompt with no eval loss | Give the goal, the why and completion criteria; prescribe steps only where order or completeness matters; each kept rule says when it applies and why | `skill-review`; `orchestrator` phase guide |

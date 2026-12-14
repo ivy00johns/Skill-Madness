@@ -29,7 +29,7 @@ from the Anthropic baseline.
 Shared facts:
 
 - **Context 1M, max output 384K** across the family — long-horizon runs have
-  more headroom than Claude 5, so long-run-hygiene's context-budget reassurance
+  more headroom than Claude 5, so long-run-hygiene's budget-sizing advice (§5)
   is even less pressing here.
 - **Cache-hit input is ~30× cheaper than cache-miss** (flash: $0.007 vs $0.22
   off-peak). The dominant cost lever on DeepSeek is **prompt-cache hits**, not

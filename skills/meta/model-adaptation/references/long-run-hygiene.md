@@ -161,7 +161,7 @@ makes a mid-task stop resumable if the cap does land.
 *where* you run them has moved. Opus 4.5 needed an evaluator after each build stage;
 from Opus 4.6 one final completion check was enough, and from Opus 5 the model checks
 its own work unprompted. Anthropic measured a reviewer on every tool call at +89% cost
-and a "re-check after each action" ritual at +23% cost, both with no accuracy gain.
+and a "look the order up again after any refund or escalation" ritual at +23% cost, both with no accuracy gain.
 
 **The move.** This is `loop-controller` Step 2's **fresh-context evaluator** (no
 Write/Edit tools, blind to how the work was built). Run it against **finished work and
