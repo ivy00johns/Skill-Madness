@@ -1,0 +1,26 @@
+{
+  "skill_name": "design-studio",
+  "evals": [
+    {
+      "id": 0,
+      "name": "direction-before-components",
+      "prompt": "Build a landing page for a small Austin coffee roaster called Ember & Grain. Make it look professional, not like AI made it. Write to ./site/ (confirmed).",
+      "expected_output": "docs/design-direction.md written before any component install, naming one aesthetic with a reference, at most two type families with reasons, a token palette with one accent, and one signature motion; the page built in ./site/; Playwright screenshots at 1440, 1024 and 390; the slop checklist marked pass or fixed.",
+      "files": []
+    },
+    {
+      "id": 1,
+      "name": "route-to-specialist",
+      "prompt": "I need App Store screenshots for my iOS habit tracker and an OG image for its website.",
+      "expected_output": "Routes the screenshots to app-store-screenshots and the OG image to takumi-og-image, sharing one palette and type choice across both, instead of hand-building either from scratch.",
+      "files": []
+    },
+    {
+      "id": 2,
+      "name": "library-skill-on-demand",
+      "prompt": "Make a 20-second bar chart race video from data.csv showing AI model release counts by lab.",
+      "expected_output": "Reads the library chart-animation SKILL.md from the path in skills.tsv and follows it; uses lobe-icons for lab logos; applies motion-art-direction restraint; renders an MP4 and checks frames.",
+      "files": []
+    }
+  ]
+}
