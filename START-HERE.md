@@ -1,7 +1,7 @@
 # Skill-Madness — Start Here
 
 > The one place to land. If you're lost, read this first.
-> **Last updated:** 2026-10-05
+> **Last updated:** 2026-12-14
 
 ## Status at a glance
 
@@ -13,7 +13,9 @@ A mature library of **84 skills** (contracts · git · loops · meta · orchestr
 | **Ecosystem audit — surface pass** (style/compliance/cross-refs; 5 broken cross-refs, oversized descriptions, missing frontmatter) | ✅ Complete — all critical findings resolved |
 | **Runtime + install layer** (hooks, catalog CI, plan/apply install, skill-health, skill-scan, PSFS standard) | ✅ Complete — shipped PR #8 |
 | **Functional audit** (reports-v2: triggerability / completeness / real bugs) | ✅ Complete — P0 (#15) + P1 (#16) + P2 (#32) shipped; FA3 (#23) + FA6 closed; decisions FA7 (drop metadata, #34) + FA8 (advisory) resolved |
-| **Universal audit implementation** (owner approved 2026-10-03) | 31 rows locally implemented after the October 5 review; UA-19 live-host retrieval/efficacy remains open. Local CLI/regression proof only; independent QE UNVERIFIED; uncommitted. |
+| **Universal audit implementation** (owner approved 2026-10-03) | ✅ 31 of 32 rows merged 2026-10-07 (PR #82); UA-19 live-host retrieval/efficacy remains open. Local CLI/regression proof only; independent QE UNVERIFIED. |
+| **Agent-engineering research** (`DR`, intaken 2026-10-25) | 6 of 8 rows shipped (PRs #89–#93, #97); DR-1 (description budget) and DR-6 (prune pass) have owner decisions open |
+| **Harness-unhobbling review** (`UH`, 2026-12-08) | Doctrine merged (PR #102); UH-2–UH-4 (mandatory QE, fixed roster, 14-phase playbook) wait on owner decisions |
 | **Doc-polish / process backlog** (reference files + thinking-move docs — IMPROVEMENT_PLAN Phases 2–4) | ✅ Complete — RF1–RF5 + TM1–TM3, PR1/PR2, CL1/CL2/CL3 all closed (#32, #34) |
 | **Autonomous-loop library** (13 loops + `madness` router — DEEP-RESEARCH-LOOPS §10) | ✅ Complete — #24–#30, catalog 50 → 67, all CI green |
 | **class-extraction-guard gate + backlog clear** (styling-organization gate + the final FA/PR/CL items) | ✅ Complete — #31–#34, catalog → 68, backlog cleared |
@@ -60,9 +62,8 @@ Reports don't rot here. A deep-dive, audit, or skill-review report becomes track
 entries, and they land in [`docs/REMAINING-WORK.md`](docs/REMAINING-WORK.md) + the [`PLAN.md`](PLAN.md) closure log.
 See the `living-plan` skill for the full convention.
 
-Most recent intake: owner-approved **2026-10 universal audit** → `UA-01–UA-32`.
-The [Sol review](docs/reviews/2026-10-universal-audit/10-sol-review.md) repaired inherited
-false-completion claims: 31 rows have local implementation/proof; UA-19 remains
-open for approved live-host retrieval and held-out efficacy, plus speculative CB-10.
-Changes remain uncommitted in the isolated worktree, not transferred to the main
-checkout. See [PLAN](PLAN.md) and the [open ledger](docs/REMAINING-WORK.md).
+Most recent intake: the **2026-12-08 harness-unhobbling review** → `UH-1–UH-6`. Before it:
+the Oct 2026 agent-engineering research → `DR-1–DR-8`, and the **2026-10 universal audit**
+→ `UA-01–UA-32`, whose [Sol review](docs/reviews/2026-10-universal-audit/10-sol-review.md)
+repaired inherited false-completion claims (merged in PR #82; UA-19 remains open).
+See [PLAN](PLAN.md) and the [open ledger](docs/REMAINING-WORK.md).
