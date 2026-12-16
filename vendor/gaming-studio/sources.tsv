@@ -1,0 +1,7 @@
+# repo	commit	paths (space separated)
+CoplayDev/unity-mcp	e73e87feeb53013995d9c63f0227fc70765daaf8	unity-mcp-skill .claude/skills/blender-to-unity LICENSE
+Donchitos/Claude-Code-Game-Studios	abc0de79d6ceb0b5d7aa693945849b3937afbe6a	.claude/skills LICENSE README.md
+EL4CTEO/blender-skills	164b01d081a3a45920402b527c0dddb4b02a3b14	skills LICENSE README.md
+gamedev-skills/awesome-gamedev-agent-skills	70affc740b0922045f13f673e582c9605b3e7069	router skills LICENSE README.md
+majidmanzarpour/threejs-game-skills	def2d5b2525bde4cfc1a4f4be33049f7a09c60c9	skills LICENSE README.md
+phaserjs/phaser	f23171b8caf432b53c2600fe4bfdb40a608ea08e	skills LICENSE.md
