@@ -13,6 +13,15 @@ def sandbox(work):
     return ["sandbox-exec", "-D", "CELL=" + str(work), "-f", str(HERE / "guard.sb")]
 
 
+def evaluation_env():
+    # macOS Claude needs USER to identify the signed-in Keychain account.
+    return {
+        k: os.environ[k]
+        for k in ("HOME", "PATH", "USER", "LANG", "SHELL")
+        if k in os.environ
+    }
+
+
 def claude_command(env, work):
     sys.path.insert(0, str(ROOT / "skills/meta/skill-eval/scripts"))
     from claude_account import checked_claude
@@ -35,11 +44,7 @@ def run(key, case):
         )
         prompt = "<guidance>\n" + skill.read_text() + "\n</guidance>\n" + prompt
     (cell / "prompt").write_text(prompt)
-    env = {
-        k: os.environ[k]
-        for k in ("HOME", "PATH", "USER", "LANG", "SHELL")
-        if k in os.environ
-    }
+    env = evaluation_env()
     env.update(
         TMPDIR=str(work) + "/",
         CLAUDE_CODE_DISABLE_AUTO_MEMORY="1",
@@ -149,7 +154,7 @@ if __name__ == "__main__":
         if not (ROOT / "skills/workflows" / studio / "SKILL.md").is_file():
             raise SystemExit(f"Missing required skill {studio}")
     base.mkdir()
-    claude_command({"HOME": str(Path.home()), "PATH": os.environ["PATH"]}, base)
+    claude_command(evaluation_env(), base)
     jobs = [(t, m, a) for t in ("game", "design") for m in models for a in (0, 1)]
     random.SystemRandom().shuffle(jobs)
     mapping = {secrets.token_hex(4): j for j in jobs}
