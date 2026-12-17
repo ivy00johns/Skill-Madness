@@ -24,7 +24,7 @@
       "script": "scripts/session-start-profile.sh",
       "profiles": ["standard", "strict"],
       "blocking": false,
-      "description": "Inject a short CLAUDE.md / .claude/profile.yaml summary (<=8 KB) into the session context."
+      "description": "Share 8192 UTF-8 bytes across CLAUDE.md, .claude/profile.yaml and optional trusted global and project MEMORY.md indexes configured in ~/.claude/ats-memory.json. Never follow links to note bodies."
     },
     {
       "id": "pre-commit-lint",
@@ -40,7 +40,7 @@
       "script": "scripts/catalog-sync.sh",
       "profiles": ["standard", "strict"],
       "blocking": false,
-      "description": "On a Bash 'git commit', if the skill catalog (counts across README/CLAUDE/PLAN/START-HERE/plugin.json/marketplace.json + the plugin.json skills array) has drifted from disk, run catalog.sh --sync and re-stage the corrected files so the commit stays self-consistent; acts only on real drift, never blocks."
+      "description": "On direct git commit, remind the user to check staged catalog inputs. Never run checkout scripts, rewrite files, stage or block."
     },
     {
       "id": "skill-usage",

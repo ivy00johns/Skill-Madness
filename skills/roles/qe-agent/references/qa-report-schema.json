@@ -105,7 +105,9 @@
   "x-gate-rules": {
     "description": "Orchestrator sets gate_decision.proceed = false when any of these conditions are met",
     "conditions": [
-      "status is FAIL or BLOCKED",
+      "status is not PASS",
+      "any test suite reports failures or skips",
+      "no tests passed across all suites",
       "any blocker has severity CRITICAL",
       "scores.contract_conformance.score < 3",
       "scores.security.score < 3"

@@ -1,6 +1,6 @@
 ---
 name: accessibility-audit
-version: 1.0.0
+version: 1.0.1
 composes_with:
   [
     "frontend-agent",
@@ -13,12 +13,7 @@ composes_with:
     "code-review-agent",
     "orchestrator",
   ]
-description: >-
-  Audit and fix web accessibility against WCAG 2.2 AA, Section 508 and the ADA:
-  axe scan, keyboard, screen-reader and zoom checks, plain-language content and
-  PDFs, source fixes, and an honest conformance report (ACR/VPAT draft). Use for
-  any a11y review, fix or compliance question. Trigger on "accessibility
-  audit", "is this ADA compliant", "Section 508", "WCAG", "VPAT", "a11y".
+description: "Audit UI for accessibility, keyboard navigation and assistive technology support."
 compatibility: Read/edit/shell host; the scanner needs Node 18+ with playwright and @axe-core/playwright in the target project. Degrades to a source-only pass without them.
 allowed-tools: ["Bash", "Read", "Write", "Edit", "Glob", "Grep"]
 ---
@@ -186,7 +181,7 @@ audit. Work through `references/manual-checks.md`. In short:
 
 A real screen-reader pass (VoiceOver, NVDA, JAWS) is the strongest evidence.
 An agent can't fully do it. Report it as **Not Evaluated, needs a human with
-<reader>**, unless the user did it and told you the result.
+a screen reader**, unless the user did it and told you the result.
 
 ## Step 5: Triage and report findings
 

@@ -1,12 +1,7 @@
 ---
 name: plan-intake
-version: 1.3.1
-description: >-
-  Turn a finished report (deep dive, audit, skill-review, QA findings) into
-  approved entries in the project's living-plan ledger, in that ledger's own
-  format. Use when a report should become tracked work instead of rotting.
-  Trigger on "intake this report", "add findings to the plan", "turn this audit
-  into work items", "update the ledger from this report".
+version: 1.3.2
+description: "Convert a finished review or report into prioritized work for the project plan."
 requires_agent_teams: false
 requires_claude_code: false
 min_plan: starter

@@ -1,12 +1,7 @@
 ---
 name: zoom-out
-version: 1.1.3
-description: >-
-  Step back from the code to show which modules a change touches, how they
-  connect, and what it affects that isn't obvious, using CONTEXT.md when
-  present. Use before a structural decision or when a change feels bigger than
-  expected. Trigger on "zoom out", "step back", "give me the big picture", "what
-  else does this touch?".
+version: 1.1.4
+description: "Trace dependencies and explain the broader impact when asked to zoom out from code."
 disable-model-invocation: true
 requires_agent_teams: false
 requires_claude_code: false

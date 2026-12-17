@@ -1,7 +1,7 @@
 ---
 name: contract-auditor
-version: 1.3.1
-description: "Audit implementations against integration contracts before runtime integration testing, in native orchestrator dispatch or explicitly requested solo static review. Read code/contracts and report mismatches; never run the app or change implementation."
+version: 1.3.2
+description: "Audit implementations for drift from API, event and shared type contracts before integration."
 requires_agent_teams: false
 requires_claude_code: false
 min_plan: starter

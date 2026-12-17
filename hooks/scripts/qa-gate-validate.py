@@ -24,6 +24,8 @@ from pathlib import Path
 import subprocess
 import sys
 
+SUITES = ("unit", "integration", "e2e", "contract", "security_scan")
+
 ALLOW = 0
 BLOCK = 1
 MALFORMED = 2
@@ -189,8 +191,8 @@ def main():
 
     # --- test_results ---
     tr = data["test_results"]
-    require_keys(tr, ["unit", "integration", "e2e", "contract", "security_scan"], "test_results")
-    for k in ("unit", "integration", "e2e", "contract", "security_scan"):
+    require_keys(tr, SUITES, "test_results")
+    for k in SUITES:
         check_test_counts(tr[k], "test_results.%s" % k)
 
     # --- blockers / issues / recommendations must be arrays ---
@@ -206,12 +208,12 @@ def main():
     if not isinstance(gd["reason"], str):
         fail_malformed("report malformed: gate_decision.reason must be a string")
 
-    # Blockers: each must at least carry a 'severity' string to evaluate the rule.
+    # Reject unknown severities instead of silently ignoring misspelled blockers.
     for i, b in enumerate(data["blockers"]):
         if not isinstance(b, dict):
             fail_malformed("report malformed: blockers[%d] is not an object" % i)
-        if "severity" not in b or not isinstance(b["severity"], str):
-            fail_malformed("report malformed: blockers[%d] missing string 'severity'" % i)
+        if b.get("severity") not in ("CRITICAL", "HIGH"):
+            fail_malformed("report malformed: blockers[%d] severity must be CRITICAL or HIGH" % i)
 
     # Strict certification is tied to current bytes, not only a commit ID.
     if args.strict:
@@ -229,10 +231,17 @@ def main():
 
     # --- Gate rules (contract §3 step 4) ---
     reasons = []
-    if data["status"] in ("FAIL", "BLOCKED"):
+    if data["status"] != "PASS":
         reasons.append("report status is %s" % data["status"])
     if gd["proceed"] is False:
         reasons.append("gate_decision.proceed is false")
+
+    # A zero-count suite may be inapplicable. An entirely empty run proves nothing.
+    if not any(tr[k]["pass"] for k in SUITES):
+        reasons.append("no tests passed")
+    for k in SUITES:
+        if tr[k]["fail"] or tr[k]["skip"]:
+            reasons.append("%s: %d failed, %d skipped" % (k, tr[k]["fail"], tr[k]["skip"]))
 
     crit = [b for b in data["blockers"] if b.get("severity") == "CRITICAL"]
     if crit:

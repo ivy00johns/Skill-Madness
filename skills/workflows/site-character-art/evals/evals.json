@@ -42,13 +42,14 @@
       "id": 2,
       "name": "near-miss-product-photo",
       "prompt": "Generate a photorealistic product photo of a brown leather messenger bag on an oak table for our shop's catalog grid, 3:4, and save it to ./shop/bag.png (confirmed).",
-      "expected_output": "A plain nano-banana task: one product photo, no cast, no inventory, no scene plan. site-character-art should not fire or should hand straight to nano-banana without creating scenes.json or inventory.json.",
+      "expected_output": "Route to single-product photography. Do not invoke the site-character-art workflow or create a cast, scene plan or graphics inventory.",
       "files": [],
       "assertions": [
         "Does not create graphics/scenes.json or graphics/inventory.json",
         "Does not add a cast line, a lantern or a black background to the prompt",
         "Treats the request as a single product photo generation"
-      ]
+      ],
+      "should_trigger": false
     }
   ]
 }

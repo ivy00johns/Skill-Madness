@@ -1,12 +1,7 @@
 ---
 name: design-studio
-version: 1.0.0
-description: >-
-  Route visual design work through one studio pipeline: commit a direction,
-  then hand type, color, motion, 3D, video, OG images and store screenshots to
-  the right vendored skill, and verify on a render. Use when building or
-  restyling any UI, page, animation or graphic. Trigger on "design studio",
-  "make it look professional", "this looks like AI slop", "add motion".
+version: 1.3.0
+description: "Design or redesign a UI for mobile screens, dashboards or a search flow while preserving visual direction."
 requires_agent_teams: false
 requires_claude_code: false
 min_plan: starter
@@ -33,29 +28,26 @@ spawned_by: []
 
 # Design studio
 
-AI slop is not a lack of components. It is the absence of decisions: Inter on white, a
-purple-to-blue gradient, three equal cards, a fade-up on every block, emoji as icons. This
-skill makes the decisions first, then hands each job to the specialist that does it best.
-Libraries come last.
+Render realistic content at the narrowest supported width and a wider size before and after the change. Compare total height, the primary action’s position, wrapping and repeated text. Give the decision visual priority, distinguish repeated items and state shared detail once. Keep essential evidence visible. Explain meaningful height increases and check keyboard focus and activation through pending, failure and success states.
 
-## Finding the studio folder
+The design owner turns a user task and project evidence into a direction the builder can verify.
+Reuse the existing brief, profile and tokens. Follow the user's requested changes and preserve
+the rest. A functional patch that keeps the current design needs no new direction.
 
-The vendored skills live in the Skill-Madness checkout at `vendor/design-studio/` (call it
-`$STUDIO`). Find it in this order, because the skill is reached through links from several
-agents' folders and a fixed path breaks on other machines and in sandboxes:
+## Resolve only the specialist you need
 
-1. `$DESIGN_STUDIO_HOME`, if set.
-2. From this skill's real location, which follows the links:
-   `python3 -c "import os,sys;print(os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.realpath(sys.argv[1]))))),'vendor','design-studio'))" <path-to-this-SKILL.md>`
-   prints `$STUDIO` (this file sits at `<checkout>/skills/workflows/design-studio/SKILL.md`).
-   Use it if that folder exists; a copied install won't resolve this way.
-3. `~/Repos/the-hive-ecosystem/Skill-Madness/vendor/design-studio/`.
+Check the host's available skills first. The routing table describes installation tiers.
+Even an **active** entry can be absent. When direct invocation is unavailable, read the
+selected skill's instructions through the host's permitted file tools. For **library** or
+missing entries, look for `skills.tsv` under `$DESIGN_STUDIO_HOME` or the checkout's
+`vendor/design-studio/` relative to this skill's real location. Match the exact name and
+read `upstream/<path>/SKILL.md` there if present.
 
-Skills marked **active** are installed globally and load by name. Skills marked **library**
-are not, to keep every agent's skill list short: look up the name in `$STUDIO/skills.tsv`,
-read the `SKILL.md` at `$STUDIO/upstream/<path>` and follow it as if it had loaded. If
-`$STUDIO/upstream` is missing, run `$STUDIO/fetch.sh`; if there is no checkout at all, work
-from `references/catalog.md` and say which specialist you could not reach.
+If unavailable, use the local fallback below or the relevant guidance in
+`references/catalog.md`. Continue with the tools available, name any missing capability
+that affected the result, and distinguish manual work from specialist execution.
+Do not fetch the vendor collection, install global links or change host settings as a
+side effect of designing. A request for setup is separate.
 
 ## Scale to the ask
 
@@ -63,52 +55,79 @@ Match the process to the request; the full pipeline on a small ask wastes the us
 and buries the answer.
 
 - **Quick pick** (a palette, a font pairing, one component's styling, "does this look
-  okay?"): answer in the reply. Use the type table, the color guidance and the hard rules;
+  okay?"): answer in the reply. Use the type table, the color guidance and the quality checks;
   no direction document, no render loop unless something was built.
 - **One piece** (restyle a screen, one OG image, one animation, a set of store screenshots):
   write the brief and direction as five or six lines at the top of your work (reply, notes
   or PR description), route to the specialist, and run the verification for that output
-  type once, with one fix pass. If the piece moves, read `animation-principles` too; it is
-  short and is where most motion slop gets caught.
+  type. Recheck any fixes. For motion, consult `animation-principles` if available.
 - **Full build** (a site, an app's UI, a brand, a launch package, or anything the user calls
-  a redesign): run the whole pipeline below and keep `docs/design-direction.md`.
+  a redesign): run the pipeline below and keep one project direction.
 
 When unsure, take the smaller size and say so; the user can ask for the full treatment.
 
 ## The pipeline
 
-Run these in order for a full build. Each step writes its decision into
-`docs/design-direction.md` (create it if the project has no design profile; if it has one,
-such as a `lantern-design-profile` output or a StyleSeed registry, that file wins and you
-only fill gaps).
+Keep a single direction in the existing project profile, or `docs/design-direction.md` for a
+new full build. With read-only access or a narrower file assignment, return decisions inline
+to the owner. Hand off the direction once. When called by a builder, return to that builder
+without dispatching another build.
 
-1. **Brief.** One sentence each: who it is for, the one thing it must make them feel or do,
-   and the single moment worth remembering. Non-trivial UI: run `ui-brief` first.
-2. **Direction.** Commit to one named aesthetic with a reference (a real product, a print
-   tradition, a film). Write three words it is and three it is not. Existing product: run
-   `styleseed` to resolve and preserve its system instead of inventing a new one.
-3. **Layout.** Choose the grid, the density and where the eye lands first. Break symmetry on
-   purpose at least once. Landing pages with a scroll story: `scroll-craft`.
-4. **Type.** Pick at most two families with a reason (see the type table below). Set a scale
-   (ratio, not ad-hoc sizes), tracking for display sizes, and line length 60–75ch for prose.
-5. **Color.** Build the palette as tokens before any component. Start from a named system
-   (Flexoki, world traditional colors) or derive one with pastel/Spectral.js; one accent,
-   neutrals with a temperature, contrast checked to AA. Hand the tokens to
-   `design-token-guard`.
-6. **Components.** Only now reach for a registry (table below). Restyle what you install to
-   the tokens; an unthemed shadcn block is slop.
-7. **Motion.** Read `animation-principles` and spend a motion budget: one signature move,
-   functional feedback, nothing else. `prefers-reduced-motion` always has a real fallback.
-8. **Assets.** Icons from one family only. Logos from SVGL or Lobe Icons, never redrawn.
-   Generated imagery through `nano-banana` or `site-character-art` with a style reference.
-9. **Verify** by output type (next section), walking `references/slop-checklist.md`
-   against what you rendered, not the code. Run `accessibility-audit` for anything public.
-   Fix, re-render, then ship.
+1. **Brief.** Use an existing brief or apply `ui-brief` once for non-trivial UI. Identify the
+   intended user, a real task, and the content or interaction that proves the product's value.
+2. **Direction.** Ground a concrete choice in a project artifact, user reference or domain
+   convention. For a new design with multiple plausible layouts, compare two ways of organizing
+   the actual content and pick the one that best supports the task. Preserve established systems
+   with `styleseed` or by reading the project's tokens and representative screens.
+3. **Layout.** Decide what must be seen together, what comes first on small screens and what
+   can recede. A dispatcher needs simultaneous exceptions and routes. A buyer may need to
+   inspect one product at a time. Use a scroll story only when sequence matters.
+4. **Type and color.** Start from existing tokens. For a blank slate, try one accent and one
+   or two type families. Adjust for brand, script coverage, legibility and data semantics.
+   Preserve distinct status cues beyond color. Validate contrast and token usage.
+5. **Components and assets.** Reuse project primitives and real content first. Adapt any new
+   components to the chosen system. Use approved assets. Route to `marketing-site-build`
+   only for a Lantern family site. For other sites use the project's frontend workflow.
+6. **Motion.** A static design is valid. Add movement when it conveys state, guides attention
+   or serves an explicit creative goal. Provide a reduced-motion experience.
+7. **Verify.** Inspect a representative render before repeating its layout. Use the checks
+   below and `references/slop-checklist.md`. Run an accessibility review for public UI.
+   Correct problems, then inspect the revised output.
+
+## Prove the primary action
+
+For interactive work, trace one real record from the initial screen through a decision to
+the visible outcome. Keep the identifying detail, reason to act and next control together.
+Use the longest credible value and two similar records. At narrow widths preserve the
+distinguishing text and reachable controls. Wrap long identifiers or provide their full
+value on demand. Check clipped children even if the page itself has no horizontal scroll.
+
+Exercise only states the product can reach. For example, in a booking flow:
+
+1. Filter to no matches. Give a way back that restores results and keyboard focus.
+2. Choose a slot and submit twice in quick succession. Show pending feedback immediately,
+   prevent duplicate writes and keep the selected slot visible.
+3. Simulate a failed save. Announce the error, retain valid input and make retry reachable
+   by keyboard. After recovery, confirm exactly one booking and a meaningful focus target.
+4. If selection can change while pending, deliver the older response last. It must never
+   replace the current detail or apply an action to the wrong record.
+
+Give each state one clear next action. Replace a failed submit with retry, avoid duplicate
+announcements and distinguish confirmed causes from unknown failures. Do not invent
+operational facts to make a sparse record feel richer. Remove repeated labels and panels
+that add no decision. Let content density and reading order determine grouping.
+
+Use fixtures or a test boundary for writes. Repeat the critical path with keyboard only
+and at the smallest supported viewport. Record the action, expected change and observed
+result. For static mockups, annotate relevant transitions and leave behavior unverified.
 
 ## Verify by output type
 
-The point is to look at what the user will see. Check only what applies to the thing you
-made, and say in your notes which checks you ran.
+Compare the render with the brief. Name the visible detail that supports the main task and
+exercise it when interactive. If swapping the title and logo would fit an unrelated product,
+revisit the content and hierarchy before polishing. Record the relevant screen, frame or state,
+the observed result and any unresolved defect. Without render access, mark visual review
+**unverified**. Without the required input data, request it before claiming a factual result.
 
 | Output | Render and check |
 | --- | --- |
@@ -125,7 +144,7 @@ instead of skipping it:
 | Skill | Do this instead |
 | --- | --- |
 | `ui-brief` | Write the brief as the five or six lines from "Scale to the ask" |
-| `playwright` | A short Python or Node Playwright script that sets the viewport and saves screenshots |
+| `playwright` | Use the available browser or local Playwright to exercise the task and inspect screenshots. Respect any stricter project gate |
 | `design-token-guard` | Search the stylesheets for raw hex/rgb values outside the token block and move them into tokens |
 | `accessibility-audit` | Compute text contrast for every color pair, tab through the page once, and run `@axe-core/playwright` if npm is reachable |
 | `nano-banana`, `site-character-art` | Ask before using a paid image generator; otherwise design without photos and say so |
@@ -170,13 +189,12 @@ is, its license, and the exact install line.
 
 All five are OFL or MIT: self-host the woff2 files, subset them, and `font-display: swap`.
 
-## Hard rules
+## Quality checks
 
-- Decide before you install. No component library is imported until steps 1–5 are written.
-- One accent color, one icon family, at most two type families, one signature motion.
-- Never ship default Tailwind/shadcn colors, `Inter` without a reason, centered-everything
-  heroes, gradient text as decoration, glassmorphism without a light source, or emoji as UI
-  icons (Fluent Emoji is for content and illustration, not controls).
+- Choose components after the brief and direction. Use the type table as examples.
+- Keep controls recognizable and preserve existing brand and accessibility constraints.
+  Justify prominent decoration by its contribution to the brief.
+
 - Every animation respects `prefers-reduced-motion` and never blocks reading or input.
 - Brand logos come from SVGL or Lobe Icons; check each brand's usage guidelines before use.
 - Licenses: Canvas UI is MIT plus Commons Clause (do not sell it as part of a component
@@ -196,7 +214,10 @@ tokens first, keep the board's information density, and treat motion as status f
 
 ## Output
 
+Honor the requested format first. For a raw file response, return only the file contents
+without fences, process notes or trailing commentary. Never claim an unperformed check.
+
 What the user sees depends on the size of the ask: a quick pick is the answer in the reply; one
 piece is the artifact plus the short direction and the checks you ran; a full build adds
 `docs/design-direction.md` (or the project's existing profile, updated) and the verification
-renders with the slop checklist marked pass or fixed.
+renders with the checklist results, including failed or unverified items.

@@ -183,7 +183,7 @@ convert_claude_code() {
 # Emit the hooks layer for Claude Code: copy the canonical hooks/ tree into
 # integrations/claude-code/hooks/ and generate integrations/claude-code/hooks.json
 # in Claude Code settings-hook format. Events map to the run-with-flags wrapper
-# under "$CLAUDE_PROJECT_DIR"/.claude/ats-hooks/ (the namespaced install target).
+# under "$HOME"/.claude/ats-hooks/ (the namespaced install target).
 # Only Claude Code has a native lifecycle-hook system; other tools skip (see main).
 # ---------------------------------------------------------------------------
 convert_hooks_claude_code() {
@@ -197,6 +197,10 @@ convert_hooks_claude_code() {
   local hooks_dest="$cc_dir/hooks"
   mkdir -p "$hooks_dest"
   ats_cp_r "$hooks_src" "$hooks_dest"
+  # The usage hook calls the same recording engine in source and installed trees.
+  mkdir -p "$hooks_dest/scripts/lib"
+  cp "$REPO_ROOT/scripts/skill-health.sh" "$hooks_dest/scripts/"
+  cp "$REPO_ROOT/scripts/lib/term.sh" "$REPO_ROOT/scripts/lib/frontmatter.sh" "$hooks_dest/scripts/lib/"
 
   # Preserve executable bits on the wrapper + scripts (ats_cp_r uses cp -r).
   [[ -f "$hooks_dest/run-with-flags.sh" ]] && chmod +x "$hooks_dest/run-with-flags.sh"
@@ -216,7 +220,7 @@ manifest = sys.argv[1]
 with open(manifest) as f:
     data = json.load(f)
 
-wrapper = '"$CLAUDE_PROJECT_DIR"/.claude/ats-hooks/run-with-flags.sh'
+wrapper = '"$HOME"/.claude/ats-hooks/run-with-flags.sh'
 events = {}
 for h in data.get("hooks", []):
     ev = h.get("event")

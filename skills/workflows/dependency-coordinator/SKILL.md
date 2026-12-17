@@ -1,7 +1,7 @@
 ---
 name: dependency-coordinator
-version: 1.1.0
-description: "Orchestrator-dispatched only. Authors the cross-package dependency manifest before parallel implementation agents are dispatched, preventing transitive version drift. Composed by orchestrator during multi-agent builds. Not user-invocable."
+version: 1.1.1
+description: "Write the dependency manifest for parallel builds only when dispatched by orchestrator."
 allowed-tools: ["Read", "Write", "Edit", "Bash", "Glob"]
 disable-model-invocation: true
 requires_agent_teams: false

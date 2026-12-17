@@ -1,13 +1,8 @@
 ---
 name: design-token-guard
-version: 1.1.2
+version: 1.1.3
 composes_with: ["orchestrator", "frontend-agent", "render-sanity", "ux-review", "code-review-agent", "sync-skills"]
-description: >-
-  Source-level gate that stops inline styles and hardcoded colors from bypassing
-  a project's design tokens. Framework-agnostic; auto-discovers the tokens. Use
-  when frontend work touches colors or themes, before calling a UI task done, or
-  as a wave gate. Render reviews can't see a hardcoded color. Trigger on "inline
-  styles", "hardcoded colors", "hardcoded hex", "design tokens", "token drift".
+description: "Check UI source for inline styles, hardcoded colors and design token drift."
 compatibility: Read/edit/shell host; requires Python 3.9+ (stdlib only) to run scripts/check_design_tokens.py; ESLint scaffolding step is optional
 allowed-tools: ["Bash", "Read", "Write", "Edit", "Glob", "Grep"]
 ---

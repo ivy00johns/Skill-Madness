@@ -1,13 +1,7 @@
 ---
 name: model-adaptation
-version: 1.8.0
-description: >-
-  Adapt a prompt, skill, brief or agent scaffold when the model or host changes
-  (new Claude version, DeepSeek, GPT, Gemini, Freebuff, unknown runtime): what
-  to prune, what backfires, what long runs need. Owns model/effort tiering. Use
-  for any adapt-for-a-cell request, even with no brief attached. Trigger on
-  "adapt this for the DeepSeek cell", "migrate to Fable 5", "which
-  model/effort".
+version: 1.10.0
+description: "Optimize prompts, tool use and effort for new models, hosts or context limits."
 requires_claude_code: false
 min_plan: starter
 compatibility: "Reference/advisory doctrine for Claude, GPT, Gemini, DeepSeek and unknown runtimes. Host tools, provider routing and endpoint effort controls must be observed separately; documentation fetch is optional."
@@ -25,6 +19,22 @@ spawned_by: []
 > build. `skill-writer`/`skill-review` enforce the authoring half, `loop-controller`
 > the long-run half, and `orchestrator` the multi-agent half — this skill is where
 > the *why* and the migration checklist live so those enforcement points stay in sync.
+
+## Start with the session
+
+Calibrate depth with a real check. Start with the goal and acceptance criteria. If the model finds the producer, passes a positive control and handles a counterexample, skip extra process guidance. For a guessed value, show the writer. For a broken integration, supply the actual compiler error or failing call. Retry just the missed check, then rerun the control. Preserve these checks across context limits and model changes. Record what needed intervention before retaining extra instructions.
+
+Apply this to any model, including a newly routed Astra session. Use the user's selected model.
+Treat historical model notes below as hypotheses. Tool availability, permissions and the current
+task determine the plan. Never switch providers or relax a constraint on the strength of a name.
+
+- Give a capable model the goal, boundaries and a concrete way to verify the result. Let it choose the approach.
+- If the first useful check fails, supply the missed constraint and one counterexample. Retry the failing part.
+- If context is tight, send one bounded task with the relevant decisions and a verifier. Expand only as needed.
+- When tools disappear, re-evaluate the remaining steps. Preserve manual or sequential work and label missing evidence.
+- For comparisons, hold the task and checks constant. Compare the resulting artifacts blind, including a no-skill baseline. Record the actual host, tools, outcome and cost when known.
+
+See [the unknown-model guide](references/unknown-model-adaptation.md) for constrained hosts.
 
 ## Why this skill exists
 
@@ -78,210 +88,15 @@ send-to-user channel). Subtract the prescription; add the long-run hygiene. See
 
 ## Current landscape (update this section when a new model ships)
 
-This is the *only* part meant to age. The patterns below it are durable; these facts are not.
-
-| Model | Role today | What to know for adaptation |
-|---|---|---|
-| **Fable 5** | Frontier (Claude 5 family) | Long-horizon autonomy (multi-day runs), strong first-shot correctness, dispatches parallel subagents readily, high bug-finding recall. Runs safety classifiers (offensive cyber, bio/life-sciences, frontier-LLM development, reasoning-extraction) → can return `stop_reason: "refusal"`. Adaptive thinking only; no extended-thinking budgets; summarized-only thinking output. |
-| **Mythos 5** | Frontier sibling (Claude 5 family) | Same family, same prompting patterns and refusal behavior as Fable 5. Everything here that says "Fable 5" applies to Mythos 5 unless a future note says otherwise. |
-| **Opus 5 / Opus 5.5** | Current Opus line | Checks its own work unprompted (from Opus 5), so verification rituals are pure cost. Opus 5.5: thinking is always on; instructions to write out reasoning may get the request declined; highly responsive to elapsed time when the harness shows it. (Unhobbling post, 2026-12-08.) |
-| **Opus 4.8** | Prior baseline **and the fallback target** | The model a refused Claude 5 request should reroute to (re-check the current fallback target against the Opus 5.5 migration guide). Thinking was off by default here; prompts/skills tuned for it are the ones this skill helps you prune. |
-
-### DeepSeek landscape (cross-vendor entry)
-
-The toolkit also runs under DeepSeek models — the 2026-08-03 deep-dive vendor review
-(DV-1–DV-5) was a Freebuff/DeepSeek session, and this is the first vendor this skill
-covers besides Anthropic. The aging facts (pricing, model versions, effort mapping)
-live in `references/deepseek-adaptation.md`; the durable shape is here:
-
-| Model | Role today | What to know for adaptation |
-|---|---|---|
-| **deepseek-v4-flash** | Cheap tier | Non-thinking + thinking modes; tool calls, JSON output, Anthropic-format endpoint (`api.deepseek.com/anthropic`). Cache-hit input is ~30× cheaper than cache-miss — prompt-cache hits are the dominant cost lever. |
-| **deepseek-v4-pro** | Top tier | Same feature set, stronger reasoning; the reasoning-gate tier. 1M context / 384K max output across the family. |
-
-On DeepSeek the capability dial is **thinking mode + effort** (`none/low/high/max`;
-`xhigh` and `medium` both map to `high`), not a model switch — and the chain of
-thought arrives in `reasoning_content`, a separate channel from the answer. There is
-**no `reasoning_extraction` refusal classifier** and **no Opus fallback**: refusals
-retry inside the DeepSeek ladder (toggle thinking, switch flash↔pro). Body triggers
-that route here but stay out of the description (lint band): **"deepseek-reasoner"**,
-**"R1"**, **"V4"**, **"thinking mode"**, **"cross-vendor run"**.
-
-When "the next model" (a Mythos successor, an Opus 5, a DeepSeek V5) arrives:
-re-fetch the vendor's current docs, update this table **and**
-`references/deepseek-adaptation.md`, and run the *migration audit* at the bottom.
+Read [the detailed guide](references/model-history.md) when an exact model family matters. Check current capabilities before relying on historical claims.
 
 ## The pattern catalog
 
-Each pattern: what changed, the toolkit move, and where it's enforced so it can't drift.
-Depth lives in the two reference files; this is the map.
-
-### Bucket A — Authoring hygiene (enforced in `skill-writer` / `skill-review`)
-
-| Pattern | What changed | The toolkit move | Enforced in |
-|---|---|---|---|
-| **Prune over-prescription** | Prior-model prescription degrades Claude 5 output | On migration, delete enumerations/rigid templates the model no longer needs; keep the *why*, drop the MUSTs | `skill-review` anti-pattern checklist (*"Excessive MUST/NEVER/ALWAYS"*, *"Overly rigid templates"*) — now flagged as a **model-driven** re-review trigger, not just static smell |
-| **Reasoning-extraction refusal** | Telling the model to narrate/echo its reasoning as response text now trips a refusal | Never instruct "show your thinking / explain your reasoning in the output"; read structured `thinking` blocks or use a send-to-user tool instead | `skill-review` audit checklist (new anti-pattern) → detail in `references/refusal-and-fallback.md` |
-| **Brief instruction > enumeration** | One instruction + the reason steers a whole behavior cluster | Prefer a short "why" over naming every behavior; the same goes for the *description* field: a few precise trigger phrases beat an exhaustive list | `skill-review` audit checklist (*"Excessive MUST/NEVER/ALWAYS"* + the prior-model over-prescription trigger); `references/long-run-hygiene.md` has the drop-in brevity instruction |
-| **Give the reason, not only the request** | The model connects the task to context better when it knows intent | Already a scored `skill-review` rubric dimension (*"explains WHY, not just WHAT"*) — the Claude 5 family rewards it more | `skill-review` deep-review rubric |
-
-Over-enumeration is now wrong in both slots. In the body it is the prescription that
-degrades the newer model. In the frontmatter `description` it burns the host's shared
-skill-listing budget (Claude Code: 1% of the context window), and over budget the host
-cuts descriptions back to bare names. Describe the trigger with a few precise phrases
-(≤400 chars, DR-1); keep the body's behavioral instructions brief and explained.
-
-### Bucket B — Long-running agents (enforced in `loop-controller` / the loops)
-
-Full drop-in instructions and where each plugs into the 5-part loop contract:
-**`references/long-run-hygiene.md`**. Summary:
-
-| Pattern | What changed | The toolkit move |
-|---|---|---|
-| **Longer turns by default** | A single request can run minutes; autonomous runs, hours | Structure harnesses to check **asynchronously** (scheduled/poll), not block; lengthen timeouts; add progress indicators |
-| **Ground progress claims** | Long runs can emit *fabricated* status reports | Instruct: audit each progress claim against an actual tool result before reporting it (distinct from the anti-*gamed-gate* rule loops already have) |
-| **Don't end a turn on a promise** | Deep in a run, the model can say "I'll now run X" with no tool call, or pause to ask when it has enough | Add a last-paragraph self-check + an autonomous-operation reminder to the loop prompt |
-| **Real resource signals** | Hidden limits leave the model unable to pace; a too-small budget shown as a countdown makes it ration and hand off | Show honest elapsed time and the enforced allowance, sized for the whole task; say "finish fast" or "use what's there"; the harness still enforces the cap |
-| **Final completion check** | Fresh verifiers beat self-critique, but per-step reviewers now measure as pure cost | `loop-controller`'s fresh-context evaluator, run on finished work against completion criteria (plus irreversible boundaries), not after every step |
-| **Report-a-problem channel** | Unattended agents work around a broken environment instead of saying so | Give unattended loops a `report_problem` tool or a surfaced `blocked` state entry |
-| **Send-to-user tool** | Long async agents need to surface verbatim content mid-turn | Give the agent a client-side `send_to_user` tool + elicitation language |
-| **Effort as the primary dial** | Effort trades intelligence/latency/cost; low effort on Claude 5 can beat xhigh on prior models | Pick effort per task: `high` default, `xhigh` for the hardest, `medium`/`low` for routine |
-
-### Bucket C — Multi-agent coordination (enforced in `orchestrator`)
-
-| Pattern | What changed | The toolkit move | Enforced in |
-|---|---|---|---|
-| **Async, long-lived subagents** | Fable 5 dispatches subagents readily; blocking on the slowest one wastes its strength | Prefer async orchestrator↔subagent comms and long-lived subagents (cache reuse) over a strict block-on-every-reply relay, where the build allows | `orchestrator` coordination rules + its `references/workflow-orchestration.md` |
-| **Effort per wave/role** | Effort is the main capability dial, not just the ultracode switch | Set `xhigh` for the hardest agent (contracts, adversarial verify), `low`/`medium` for routine (docs, mechanical edits) | `orchestrator` runtime section |
-| **Refusal reroute contract** | A flagged agent returns `stop_reason: "refusal"` and reroutes to Opus 4.8 | Treat as expected routing; **configure** the server/client fallback rather than assuming it; note the security-agent implication | `orchestrator` + `references/refusal-and-fallback.md` |
-| **State the boundaries / don't over-refactor at high effort** | At high effort the model may tidy/refactor beyond the ask, or act when only asked to assess | When the ask is a question or a "thinking out loud", the deliverable is the assessment — report and stop; scope refactors to the task | `orchestrator` coordination rules |
-
-### Bucket D — Harness unhobbling (enforced in `orchestrator` / `loop-controller` / `skill-review`)
-
-Anthropic's [Unhobbling agent harnesses](https://claude.dev/blog/unhobbling-agent-harnesses/)
-(2026-12-08): structure that once patched a model limit becomes a ceiling once the model
-outgrows it. Nine anti-patterns: **verification rituals**, **per-step reviewers**,
-**reasoning scaffolds**, **fixed process rules**, **narrow tools**, **mandatory delegation
-and fixed roles**, **undersized budgets**, **no sense of time**, and **boosters**
-(IMPORTANT/MUST/CRITICAL; raise effort before adding words). The move in each case is
-the goal, the why and completion criteria, with one final check. Keep hard limits as
-backstops and keep narrow tools or gates that enforce a real boundary. Measurements,
-per-pattern moves and the map onto this toolkit's own structure (orchestrator roster,
-mandatory QE, phase guide) are in **`references/harness-unhobbling.md`**.
+Read [the detailed guide](references/patterns.md) for targeted changes to skill writing, long runs, multi-agent coordination and tool constraints. Keep a rule only if it protects a requirement or addresses an observed failure.
 
 ## Model & effort tiering (the cost doctrine)
 
-Buckets B and C treat *effort* as the primary capability dial. This section is the
-fuller doctrine — **model and effort chosen together, per task, not per project** —
-and it is canonical here: `orchestrator` (per-role dispatch and Workflow-mode
-stages), `loop-controller` (Step 6), and `use-freellmapi` point at this section
-rather than restating it.
-
-**The principle.** Cost leaks when a premium model does bulk work — fan-out
-crawls, boilerplate, mechanical edits, first drafts — that a cheaper model in
-the same family does just as well. Reserve the top tier for the load-bearing
-reasoning: architecture/contract design, adversarial verification, final
-synthesis, hard debugging. Two dials on the same call: `model` (the cheapest
-tier that clears the task's quality bar) and `effort` (`low`→`max`; lower it for
-routine passes, raise it only for the hardest reasoning). Output tokens cost
-~5× input across the Anthropic family, so moving bulk work down a tier and
-trimming output dominate every other cost lever.
-
-**The provider-relativity rule (load-bearing).** Single-provider is the default,
-not automatic Anthropic. Observe endpoint, actual routed model and supported controls
-separately from host capabilities. Cross-provider review is permitted only with explicit
-provider/privacy/budget consent under `references/cross-vendor-tiering.md`:
-
-- **Default = Anthropic-native.** The ladder is Haiku → Sonnet → Opus → Fable,
-  plus the effort dial. Read a project's declared provider from
-  `.claude/profile.yaml`; absent that, use this ladder only in confirmed native Claude
-  sessions. Otherwise record unknown and read `references/unknown-model-adaptation.md`.
-- **GPT / Gemini / unknown.** Read the matching reference on demand; select from the
-  approved live catalog, omit unsupported effort/thinking knobs and preserve opaque
-  continuation items. No account entitlement or current price is inferred.
-- **DeepSeek-native.** The ladder is `deepseek-v4-flash` → `deepseek-v4-pro`,
-  with thinking mode + effort (`none/low/high/max`) as the dial within each.
-  Full facts in `references/deepseek-adaptation.md`.
-- **The doctrine is a shape** — cheapest-that-clears-the-bar for grunt work, top
-  tier for the reasoning gate — instantiated with whatever single provider the
-  project actually runs on, staying inside that provider's own ladder.
-- **FreeLLMAPI is an explicit aggregating carve-out** (see `use-freellmapi`): it
-  deliberately aggregates free provider tiers behind one endpoint, the scarce
-  resource is rate/quota rather than dollars, and the aggregation *is* the ladder.
-
-**Task → tier map** (the durable part; the priced ladder lives in the reference):
-
-| Task class | Examples | Model | Effort |
-|---|---|---|---|
-| **Mechanical / high-volume** | file transforms, migration edits, formatting, lint-fix application, boilerplate, broad research crawl, first drafts | Haiku, or Sonnet if it needs light reasoning | low/medium (none on Haiku) |
-| **Standard implementation** | feature code, test authoring, straightforward role-agent build work | Sonnet | medium/high |
-| **Load-bearing reasoning** | architecture & contract design, adversarial verification / fresh-context evaluator, final synthesis, hard debugging, ambiguity resolution | Opus or Fable | high/xhigh (max only when correctness ≫ cost) |
-
-On a DeepSeek project the same map instantiates as: `deepseek-v4-flash` with
-thinking off for mechanical work, flash/pro with thinking on for standard
-implementation, `deepseek-v4-pro` with thinking high/max for load-bearing
-reasoning — the two-model family *is* the ladder.
-
-**The optimizer/target split.** When one model *authors or optimizes* an
-artifact (a skill, a prompt, a config) that another model then *executes
-under*, tier by **role**, not just task difficulty: author/optimize/review on
-the strong tier, execute/validate on the cheap tier. microsoft/SkillOpt's
-cross-model study measured why this is the economical direction — the same
-optimized skill gained roughly **2× more** on a weaker execution model (more
-headroom), so "cheap deployed target + one strong optimizer" beats "strong
-everywhere." Detail in `references/model-effort-tiering.md`.
-
-**Guardrails:**
-
-- **No `effort` param on Haiku 4.5** — the API returns a 400. Tier down to
-  Haiku *or* dial effort down, not both.
-- **DeepSeek effort semantics differ.** The API maps `xhigh`→`high` and
-  `medium`→`high`; emit `none/low/high/max` (`none` = thinking off), and don't
-  bother with `xhigh`. Thinking mode ignores `temperature`/`top_p`/penalties
-  (accepted, no effect).
-- **Don't reflexively `max`.** On the Claude 5 family `high`/`xhigh` is the
-  sweet spot, and `low` effort often matches or beats prior-generation
-  `xhigh`/`max` — so `low`/`medium` is the correct setting for routine work,
-  not a compromise.
-- **Pin `model` on every supported spawn; pass only supported `effort` controls.**
-  Per-agent defaults resolve to the *session-start* model, which goes stale the
-  moment the user runs `/model` — the subagent-model footgun. This deliberately
-  overrides the Workflow tool's generic "omit `opts.model` by default" guidance.
-- **Conciseness ≠ reasoning suppression.** Output-trimming (`caveman`-style) is
-  fine; instructing the model to expose its reasoning in the response trips the
-  `reasoning_extraction` refusal (see the landmine below).
-
-The priced Anthropic ladder (model IDs, $/1M, effort support), the
-billing-surface table, provider-relative instantiation, and the per-consumer
-wiring live in **`references/model-effort-tiering.md`** — like the *Current
-landscape* table above, its model and pricing facts age; update both when a new
-model ships.
-
-## Image-proxy model allowlist
-
-`use-pxpipe` puts an image proxy in front of a session: the bulky, re-sent parts
-of every request are rendered into dense PNGs, because image tokens are priced by
-pixel area rather than characters. That only works if the model behind the proxy
-can actually *read* the render — and a model that misreads dense glyphs doesn't
-error, it produces **confident wrong answers from garbled input**. Because the
-failure is silent, the gate is governed here, in one place, fail-closed:
-
-- **Only allowlisted models may sit behind an image proxy.** An unlisted or
-  newly released model defaults to *not allowed*, no matter how capable it is
-  otherwise — read fidelity on dense renders is a distinct, measured property.
-- **A model earns its slot by passing pxpipe's ~20-call glyph sweep** — cheap,
-  minutes of work. Re-run it on every model release, the same trigger that
-  updates the *Current landscape* table above.
-- **This axis is independent of the tiering ladder.** A model can be exactly the
-  right execution tier per the optimizer/target split above and still be barred
-  from the proxy. Choose model + effort from the tiering doctrine, then check
-  this allowlist before enabling the proxy — two separate gates.
-
-The current allowlist — which models pass today and their measured read rates —
-ages with the model generation, so it lives with the other aging facts in
-**`references/model-effort-tiering.md`** (*Image-proxy allowlist — current
-state*). `use-pxpipe` treats that list as its safety gate: it owns the wiring,
-this skill owns the policy.
+Read [the detailed guide](references/effort-and-cost.md) before choosing a provider, effort level or image proxy. Respect the selected model and budget. Check actual tool availability, price and limits before dispatch. Test the target model on the same task before adopting changes.
 
 ## Capability handoff (extract an operating manual)
 

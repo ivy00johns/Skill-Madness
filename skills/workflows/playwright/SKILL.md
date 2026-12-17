@@ -1,12 +1,7 @@
 ---
 name: playwright
-version: 1.6.1
-description: >-
-  Run browser E2E tests, capture screenshots and validate user flows with
-  Playwright in visible Chrome. Use for end-to-end UI testing, visual review
-  screenshots, responsive checks or accessibility audits, including qe-agent's
-  browser testing. Trigger on "e2e test", "screenshot the UI", "click through
-  the app", "responsive layout check".
+version: 1.6.2
+description: "Run Playwright for browser journeys, screenshots and end-to-end verification."
 requires_agent_teams: false
 requires_claude_code: false
 min_plan: starter

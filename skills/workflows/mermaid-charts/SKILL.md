@@ -1,12 +1,7 @@
 ---
 name: mermaid-charts
-version: 2.5.1
-description: >-
-  Create expert mermaid diagrams (flowchart, sequence, state, ER, Gantt,
-  mindmap, block-beta), including dense 15-30+ node architecture maps that stay
-  readable. Use whenever a system, process, architecture, data model or timeline
-  should be visualized, even without the word "mermaid". Trigger on "diagram
-  this", "draw this", "map the architecture", "visualize this".
+version: 2.5.2
+description: "Generate Mermaid diagrams for flows, sequences, architecture and state machines."
 requires_agent_teams: false
 requires_claude_code: false
 min_plan: starter

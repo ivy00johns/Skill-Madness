@@ -1,12 +1,7 @@
 ---
 name: maintain-context
-version: 1.3.1
-description: >-
-  Keep a project's CONTEXT.md glossary and docs/adr/ decision records current as
-  understanding settles: add a glossary entry when a term resolves, an ADR only
-  when its three-condition gate fires. Use after architectural discussions or
-  when terms drift. Trigger on "update the glossary", "record this as an ADR",
-  "what do we call this", "document this decision".
+version: 1.3.2
+description: "Update CONTEXT.md and decision records when terms or architecture settle."
 requires_agent_teams: false
 requires_claude_code: false
 min_plan: starter

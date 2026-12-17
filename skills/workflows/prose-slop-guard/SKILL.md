@@ -1,13 +1,8 @@
 ---
 name: prose-slop-guard
-version: 1.0.1
+version: 1.0.2
 composes_with: ["orchestrator", "docs-agent", "code-review-agent", "git-pr", "wiki-research", "interactive-doc", "llm-wiki", "skill-writer"]
-description: >-
-  Gate that catches AI-sounding prose before it ships: em dashes, AI vocabulary
-  (delve, leverage, seamless), "not X, it's Y", throat-clearing, filler,
-  rule-of-three rhythm. A lexical checker plus a rewrite pass. Use on READMEs,
-  docs, PR descriptions and posts before calling writing done. Trigger on
-  "sounds like AI", "humanize this", "de-AI this", "AI slop", "claudenese".
+description: "Review prose for generic AI phrasing and rewrite it in a specific voice."
 compatibility: Claude Code or any host with Bash; requires Python 3.8+ (stdlib only) for scripts/check_prose_slop.py
 allowed-tools: ["Bash", "Read", "Write", "Edit", "Glob", "Grep"]
 ---
@@ -58,6 +53,7 @@ YAML frontmatter, and blockquotes are skipped (quoted content keeps its
 author's punctuation — an em dash inside a quote is not your finding).
 
 Useful flags:
+
 - `--staged` — only git-staged files (what the pre-commit hook runs).
 - `--stdin` — pipe a commit message or PR body through the same rules:
   `git log -1 --format=%B | python3 .../check_prose_slop.py --stdin`

@@ -1,12 +1,7 @@
 ---
 name: setup-project-skills
-version: 1.3.1
-description: >-
-  Bootstrap the per-repo config other skills read: domain doc layout
-  (CONTEXT.md, ADRs), contract format and work-item tracker. Writes docs/agents/
-  plus an "Agent skills" block in CLAUDE.md or AGENTS.md without overwriting.
-  Run once per repo. Trigger on "setup project skills", "configure project
-  skills", "bootstrap this repo".
+version: 1.3.2
+description: "Configure project-specific inputs for the skills used in a repository."
 requires_agent_teams: false
 requires_claude_code: false
 min_plan: starter

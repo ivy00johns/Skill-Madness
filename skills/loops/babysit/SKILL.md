@@ -1,12 +1,7 @@
 ---
 name: babysit
-version: 1.1.2
-description: >-
-  Keep an open PR healthy on a schedule: poll for review activity, auto-address
-  bot and Copilot nits and routine rebases, re-run the gate, until the PR is
-  mergeable. HITL on anything irreversible; never auto-merges. The scheduled
-  loop around git-pr-feedback, run as "/loop 5m /babysit". Trigger on "babysit
-  my PR", "watch this PR", "keep my PR green", "keep the PR rebased".
+version: 1.1.3
+description: "Monitor an open PR for reviews and failing checks on an agreed schedule."
 requires_claude_code: true
 min_plan: starter
 disable-model-invocation: true
@@ -74,7 +69,7 @@ activity to *change* on a cadence — so the primitive is **`/loop`**, the
 scheduler, **not** `/goal` (which pushes to a finish line). The recipe is the
 documented daily driver:
 
-```
+```text
 /loop 5m /babysit
 ```
 
@@ -164,5 +159,3 @@ its contract, not inherited ambience (drop-in text: `model-adaptation` →
 
 [`loop-controller`]: ../loop-controller/SKILL.md
 [`git-pr-feedback`]: ../../git/git-pr-feedback/SKILL.md
-[`git-pr`]: ../../git/git-pr/SKILL.md
-[`git-commit`]: ../../git/git-commit/SKILL.md

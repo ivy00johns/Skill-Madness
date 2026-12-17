@@ -7,7 +7,7 @@
 
 **Most AI coding setups give you one agent, one context window, one shot. Skill Madness gives you a coordinated fleet — plus the autonomous loops to keep it working until the job is provably done.**
 
-A multi-agent orchestration toolkit for Claude Code: **85 skills, seven categories** — turn a one-line ask into a contract-first parallel build, run **autonomous loops** until your tests are actually green, and author everything once in a portable `SKILL.md` format whose converters feed **eleven AI coding tools** (Claude Code runs the full library; the ten other hosts get its portable subset).
+A toolkit for coding agents: **85 skills, seven categories** — turn a one-line ask into a contract-first parallel build, run **autonomous loops** until your tests are actually green, and author everything once in a portable `SKILL.md` format whose converters feed **twelve AI coding tools** (the available subset depends on host capabilities).
 
 <p align="center">
   <a href="https://github.com/ivy00johns/Skill-Madness/actions/workflows/lint-skills.yml"><img src="https://github.com/ivy00johns/Skill-Madness/actions/workflows/lint-skills.yml/badge.svg" alt="Skill Lint" /></a>
@@ -32,6 +32,19 @@ A multi-agent orchestration toolkit for Claude Code: **85 skills, seven categori
 </p>
 
 </div>
+
+## Find a skill for your session
+
+From a checkout with Python 3 and PyYAML, search by task or list everything by leaving out the search words.
+
+```bash
+python3 scripts/explore.py design
+python3 scripts/explore.py --html > field-guide.html
+python3 scripts/explore.py --installed ~/.agents/skills --json
+python3 scripts/explore.py orchestrator --host unknown --caps read_files,write_files,run_shell
+```
+
+The last example selects sequential execution. Add `spawn_subagent,parallel_subagents` to the capabilities when the session actually supports both. Pass `--caps ''` for no tools. The comparison checks the bytes of each installed `SKILL.md`. Host discovery, permissions and dependencies still need verification. See [the field guide](docs/adaptive-sessions.md) for memory setup, manual use and acceptance checks.
 
 ---
 
@@ -516,7 +529,7 @@ Every loop is a configuration of **`loop-controller`**, the foundation harness t
 
 ## 🎁 Also works on eleven other hosts
 
-Native hook execution and the twelve concrete autonomous loops retain their Claude-Code runtime path. The `orchestrator` and `loop-controller` keep that native path and also export to hosts that cannot spawn agents (sequential role packets that run the whole build after one plan approval; in-session iterations or `run_guarded.py` around a bounded adapter). The ten role skills and contract-auditor now also have explicit bounded solo branches: user-supplied scope/contracts, the same ownership/checklists, and honest blocked/independence reporting without invented Agent calls. Thus **60 of the 85 skills** export to the eleven other converter targets. Export count is not runtime certification: resource delivery is covered by local fake-root regressions; live-host efficacy and mechanical unattended controls remain tracked in [`docs/REMAINING-WORK.md`](docs/REMAINING-WORK.md). The broader F1 generator framework remains parked.
+Native hook execution and the twelve concrete autonomous loops retain their Claude-Code runtime path. The `orchestrator` and `loop-controller` keep that native path and also export to hosts that cannot spawn agents (sequential role packets that run the whole build after one plan approval; in-session iterations or `run_guarded.py` around a bounded adapter). The ten role skills and contract-auditor now also have explicit bounded solo branches: user-supplied scope/contracts, the same ownership/checklists, and honest blocked/independence reporting without invented Agent calls. Thus **63 of the 85 skills** export to the eleven other converter targets. Export count is not runtime certification: resource delivery is covered by local fake-root regressions; live-host efficacy and mechanical unattended controls remain tracked in [`docs/REMAINING-WORK.md`](docs/REMAINING-WORK.md). The broader F1 generator framework remains parked.
 
 The single-source model is deliberate, and there's a concrete counter-example for why: microsoft/SkillOpt shipped the opposite design — five bespoke per-host integrations (claude-code, codex, copilot, devin, openclaw) — and was already drifting within months of release: backend-enum mismatches between plugins, and an openclaw adapter broken-by-design against its own engine. One canonical `SKILL.md` plus converters means a fix lands once instead of five times.
 
@@ -614,8 +627,8 @@ Skill Madness ships a small **hooks layer** under `hooks/` that turns the orches
 |------|-------|----------|---------|--------------|
 | `qa-gate` | `Stop` | all | **yes** | Validates `qa-report.json` against the QE schema and applies the orchestrator gate rules; blocks the Stop on a gate failure. **(marquee)** |
 | `post-edit-format` | `PostToolUse(Edit\|Write)` | standard, strict | no | Formats the just-edited file if a matching formatter (prettier/black/shfmt/gofmt/rustfmt) is on `PATH`. |
-| `session-start-profile` | `SessionStart` | standard, strict | no | Injects a ≤8 KB summary of `CLAUDE.md` / `.claude/profile.yaml` into the session. |
-| `catalog-sync` | `PreToolUse(Bash git commit)` | standard, strict | no | If the skill catalog (README/CLAUDE/PLAN/START-HERE/plugin.json/marketplace.json counts) has drifted from disk, runs `catalog.sh --sync` and re-stages the corrected files; acts only on real drift, never blocks. |
+| `session-start-profile` | `SessionStart` | standard, strict | no | Shares an 8 KiB budget across project instructions, profile and explicitly configured memory indexes. |
+| `catalog-sync` | `PreToolUse(Bash git commit)` | standard, strict | no | Reminds you to check staged catalog inputs on direct commits. Leaves files and staging untouched. |
 | `skill-usage` | `PostToolUse(Skill)` | standard, strict | no | Appends a coarse, best-effort usage-telemetry event via `skill-health.sh record`; degrades silently, never blocks. |
 | `pre-commit-lint` | `PreToolUse(Bash git commit)` | strict | no (warn) | Runs `lint-skills.sh` on staged skills and warns; never blocks the commit. |
 
@@ -635,10 +648,10 @@ Only `qa-gate` ever blocks, and only on a real gate failure. It signals a block 
 
 ### Install & enable
 
-`scripts/convert.sh --tool claude-code` copies `hooks/` into `integrations/claude-code/hooks/` and generates `integrations/claude-code/hooks.json` (Claude Code settings-hook format). `scripts/install.sh` then copies that tree to a **namespaced** target — `~/.claude/ats-hooks/` — and writes `hooks.json` there. Install is **non-destructive**: it never auto-merges your `~/.claude/settings.json`. Instead it prints the exact snippet to merge into the `"hooks"` key. The wrapper is invoked as:
+`scripts/convert.sh --tool claude-code` copies `hooks/` into `integrations/claude-code/hooks/` and generates `integrations/claude-code/hooks.json` (Claude Code settings-hook format). `scripts/install.sh` then copies that tree to a **namespaced** target — `~/.claude/ats-hooks/` — and writes `hooks.json` there. By default, installation prints the settings snippet. Opting in with `--wire-hooks` backs up existing settings and migrates exact legacy entries. The wrapper is invoked as:
 
 ```text
-"$CLAUDE_PROJECT_DIR"/.claude/ats-hooks/run-with-flags.sh <hook-id>
+"$HOME"/.claude/ats-hooks/run-with-flags.sh <hook-id>
 ```
 
 ### Lint & test
@@ -695,7 +708,7 @@ Almost always a `pyyaml` version skew. CI installs `pyyaml` explicitly on macOS 
 <details>
 <summary><b>"My non-Claude-Code host doesn't see all 85 skills"</b></summary>
 
-Expected. Skills with `requires_claude_code: true` — the twelve concrete `loops/*` skills and workflows bound to Claude Code's runtime or `~/.claude` config — are skipped for the other hosts; 60 of the 85 skills export today. The roles and contract-auditor export explicit solo branches, not native orchestration emulation. `./scripts/convert.sh` prints one `[convert] skipping <category>/<slug> for <tool> (requires_claude_code: true)` line to stderr per skipped skill — no extra flag needed.
+Expected. Skills with `requires_claude_code: true` — the twelve concrete `loops/*` skills and workflows bound to Claude Code's runtime or `~/.claude` config — are skipped for the other hosts; 63 of the 85 skills export today. The roles and contract-auditor export explicit solo branches, not native orchestration emulation. `./scripts/convert.sh` prints one `[convert] skipping <category>/<slug> for <tool> (requires_claude_code: true)` line to stderr per skipped skill — no extra flag needed.
 </details>
 
 <details>

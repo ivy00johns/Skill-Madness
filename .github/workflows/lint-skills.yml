@@ -67,11 +67,11 @@ jobs:
       - name: Check version-drift guard
         run: scripts/lint-skills.sh --changed origin/main
 
-      # Free eval tier (DR-4): lint every claude plugin eval suite against the
+      # Free eval tier (DR-4): validate JSON sources and native plugin cases against the
       # runner's floor rules (must-not-fire case, outcome grader, runs >= 3,
       # sandbox-safe paths). Never runs a paid eval — those need an owner cap.
       - name: Lint plugin-eval suites (free)
-        run: python3 skills/meta/skill-eval/scripts/skill_eval.py lint --all skills
+        run: python3 skills/meta/skill-eval/scripts/skill_eval.py lint --all skills --require-plugin
 
       # Upload the JUnit XML even when the job fails so reviewers can
       # inspect which rules fired without re-running locally.
@@ -143,6 +143,11 @@ jobs:
       # skill-health, hooks, standard, scan-skills, class-extraction-guard.
       - name: Run full bats suite
         run: bash tests/run-all.sh
+
+      - name: Run offline model and orchestration regressions
+        run: |
+          python3 -m pip install --user --break-system-packages pytest
+          python3 -m pytest -q tests/model-eval tests/orchestrator tests/skill-eval
 
   # Skill supply-chain / injection scan (P2): deterministic, LLM-free gate over
   # the skills tree (secrets, prompt-injection, zero-width unicode, untrusted

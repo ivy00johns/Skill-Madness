@@ -1,13 +1,7 @@
 ---
 name: cloudflare-pages-deploy
-version: 1.1.2
-description: >-
-  Deploy static sites, previews and review hubs to Cloudflare Pages (free) with
-  wrangler, then verify the public URL. This machine is already logged in with
-  live projects, so check here before concluding Cloudflare is unavailable. Not
-  Railway, here.now, or a private claude.ai page (artifact-publish). Trigger on
-  "deploy to Cloudflare", "pages.dev", "wrangler", "host this site publicly",
-  "is it live".
+version: 1.1.3
+description: "Deploy static sites and previews to Cloudflare Pages when requested."
 requires_agent_teams: false
 requires_claude_code: false
 min_plan: starter
@@ -109,7 +103,7 @@ npx -y wrangler@latest pages deploy hello --project-name hello-world --branch ma
 Cloudflare now routes new-project commands to "the latest version of Cloudflare Pages, now part of
 Cloudflare Workers". For a plain static folder, that delegation **fails and deploys nothing**:
 
-```
+```text
 Delegating to the latest version of Cloudflare Pages, now part of Cloudflare Workers
 ✘ [ERROR] Missing entry-point to Worker script or to assets directory
 ```
@@ -134,6 +128,7 @@ Then load the page in a real browser and look at it. Report the canonical `<name
 (or `<branch>.<name>.pages.dev` for previews), not the per-deployment hash URL.
 
 Checklist:
+
 - [ ] `whoami` shows an account
 - [ ] Deploy output shows "Uploaded N files" and "Deployment complete"
 - [ ] Root path returns 200, or the expected redirect

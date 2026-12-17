@@ -1,12 +1,7 @@
 ---
 name: architecture-rescue
-version: 1.1.2
-description: >-
-  Find deepening opportunities in a codebase (shallow modules, missing seams,
-  leaky abstractions) and present them as numbered candidates for a grilling
-  session before any interface is proposed. Use when the code feels tangled or
-  hard to test. Trigger on "improve architecture", "rescue this codebase", "find
-  refactoring opportunities", "ball of mud", "shallow modules".
+version: 1.1.3
+description: "Review shallow modules for deeper boundaries and propose candidates before refactoring."
 requires_agent_teams: false
 requires_claude_code: false
 min_plan: starter

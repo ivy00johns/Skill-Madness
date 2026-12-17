@@ -1,12 +1,7 @@
 ---
 name: repo-cleanup-loop
-version: 1.0.2
-description: >-
-  Weekly repo hygiene: classify every branch, PR and worktree, recover valuable
-  work first, then remove one class of stale items with evidence. HITL on
-  anything ambiguous; never force-deletes unmerged work. Broader and recurring;
-  one-off post-merge cleanup is git-post-merge-cleanup. Trigger on "weekly repo
-  hygiene", "clean up the repo weekly", "scheduled repo cleanup".
+version: 1.0.3
+description: "Review stale branches, worktrees and PRs for scheduled repository cleanup."
 requires_claude_code: true
 min_plan: starter
 disable-model-invocation: true

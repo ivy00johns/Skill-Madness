@@ -1,13 +1,7 @@
 ---
 name: artifact-publish
-version: 1.1.1
-description: >-
-  Publish a visual or interactive result as a Claude Code Artifact: a
-  self-contained HTML or Markdown page on a private, shareable claude.ai link
-  instead of a local file. Use when a dashboard, report, chart, diagram or
-  prototype reads better as a page. Not the claude.ai design canvas
-  (claude-design-brief). Trigger on "publish this as an artifact", "make a
-  shareable link", "give me a link to this".
+version: 1.1.2
+description: "Create a private Claude artifact when asked for a shareable HTML or Markdown link."
 requires_agent_teams: false
 requires_claude_code: true
 min_plan: pro

@@ -24,6 +24,7 @@ setup_file() {
   FAKEREPO="$(mktemp -d /tmp/ats-hookrepo.XXXXXX)"
   mkdir -p "$FAKEREPO/scripts/lib"
   cp "$SCRIPTS_DIR/convert.sh"         "$FAKEREPO/scripts/convert.sh"
+  cp "$SCRIPTS_DIR/skill-health.sh" "$FAKEREPO/scripts/"
   cp "$SCRIPTS_DIR/install.sh"         "$FAKEREPO/scripts/install.sh"
   cp "$SCRIPTS_DIR/lib/frontmatter.sh" "$FAKEREPO/scripts/lib/frontmatter.sh"
   cp "$SCRIPTS_DIR/lib/slug.sh"        "$FAKEREPO/scripts/lib/slug.sh"
@@ -177,4 +178,32 @@ assert any('skill-usage' in c for c in post), post
   [ "$status" -eq 0 ]
   echo "$output" | grep -qi "would merge hooks.json"
   [ ! -f "$(SETTINGS)" ]
+}
+
+@test "wired commands work from a separate project and deliver telemetry dependencies" {
+  cd "$WORKDIR"
+  export CLAUDE_PROJECT_DIR="$WORKDIR" ATS_HOOK_PROFILE=standard
+  export ATS_TELEMETRY_LOG="$WORKDIR/events.jsonl"
+  bash "$INSTALL" --tool claude-code --no-interactive --wire-hooks
+  printf 'project-marker\n' > CLAUDE.md
+  python3 - "$(SETTINGS)" <<'PY'
+import json, os, subprocess, sys
+hooks = json.load(open(sys.argv[1]))["hooks"]
+def invoke(event, name):
+    command, = [h["command"] for e in hooks[event] for h in e["hooks"] if h["command"].endswith(" " + name)]
+    return subprocess.check_output(["bash", "-c", command], input=json.dumps(
+        {"tool_name": "Skill", "tool_input": {"skill": "madness"}}), text=True)
+assert "project-marker" in invoke("SessionStart", "session-start-profile")
+invoke("PostToolUse", "skill-usage")
+assert json.load(open(os.environ["ATS_TELEMETRY_LOG"]))["skill"] == "madness"
+PY
+}
+
+@test "wire-hooks migrates exact legacy commands and preserves custom entries" {
+  cd "$WORKDIR"
+  mkdir -p "$HOME/.claude"
+  sed 's/\$HOME/\$CLAUDE_PROJECT_DIR/g' "$INTEG_DIR/claude-code/hooks.json" > "$(SETTINGS)"
+  bash "$INSTALL" --tool claude-code --no-interactive --wire-hooks
+  ! grep -q CLAUDE_PROJECT_DIR "$(SETTINGS)"
+  grep -q '\$HOME' "$(SETTINGS)"
 }

@@ -1,11 +1,7 @@
 ---
 name: nano-banana
-version: 1.6.1
-description: >-
-  Generate images with Google's Nano Banana (Gemini image generation) and save
-  them to the project: product photos, hero banners, lifestyle shots, batches.
-  Use for any Gemini image task. Trigger on "generate an image", "Nano Banana",
-  "make a banner", "let's do images", "make me a picture of".
+version: 1.6.2
+description: "Generate or edit images with Gemini when asked to use Nano Banana."
 requires_agent_teams: false
 requires_claude_code: false
 min_plan: starter

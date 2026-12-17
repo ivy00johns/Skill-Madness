@@ -1,0 +1,21 @@
+{
+  "site": "beacon",
+  "entries": [
+    {
+      "scene": "hero",
+      "section": "hero",
+      "version": 1,
+      "file": "graphics/candidates/hero-v1.png",
+      "background": "black",
+      "status": "candidate"
+    },
+    {
+      "scene": "hero",
+      "section": "hero",
+      "version": 2,
+      "file": "graphics/candidates/hero-v2.png",
+      "background": "black",
+      "status": "candidate"
+    }
+  ]
+}

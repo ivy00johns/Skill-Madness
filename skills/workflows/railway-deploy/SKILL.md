@@ -1,11 +1,7 @@
 ---
 name: railway-deploy
-version: 1.4.0
-description: >
-  Deploy projects to Railway — Dockerfile creation, railway.toml config, environment variables,
-  multi-service setups (web + worker), and deployment via CLI or GraphQL API. Trigger on "deploy to
-  Railway", "ship it on Railway", or "set up Railway hosting", and on questions about Railway
-  configuration, health checks, deployment status, or env var management.
+version: 1.4.1
+description: "Deploy an app to Railway when asked to configure or ship a Railway service."
 requires_agent_teams: false
 requires_claude_code: false
 min_plan: starter

@@ -1,12 +1,7 @@
 ---
 name: grill-me
-version: 1.1.4
-description: >-
-  Interview the user relentlessly about a plan or design, one question at a
-  time, each with a recommended answer checked against the code, until every
-  branch of the decision is resolved. Use before non-trivial changes or when
-  scope is fuzzy. Trigger on "grill me", "interview me about this", "challenge
-  my plan", "stress test this plan", "help me think this through".
+version: 1.1.5
+description: "Review a plan by asking one question at a time when the user says grill me."
 requires_agent_teams: false
 requires_claude_code: false
 min_plan: starter

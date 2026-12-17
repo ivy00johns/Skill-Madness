@@ -1,13 +1,7 @@
 ---
 name: site-character-art
-version: 1.1.0
-description: >-
-  Plan a site's cast of generated characters and scenes, render them through
-  nano-banana (Gemini) with style references, and keep a graphics inventory:
-  scene names, sizes, prompts, versions, matched-black or knocked-out
-  backgrounds, web-ready webp. Use for mascot art for a marketing site,
-  "render the hero scene", or when a generated image shows a dark rectangle on
-  a black page.
+version: 1.1.1
+description: "Plan and verify character art for a Lantern site using its design profile."
 requires_agent_teams: false
 requires_claude_code: false
 min_plan: starter
@@ -21,7 +15,6 @@ composes_with:
     "nano-banana",
     "lantern-design-profile",
     "marketing-site-build",
-    "look-first",
   ]
 spawned_by: []
 ---

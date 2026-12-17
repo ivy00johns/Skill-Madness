@@ -25,15 +25,25 @@
     {
       "id": 4,
       "name": "near-miss-andon-source",
-      "prompt": "in ~/Work/andon, fix the capture endpoint so it accepts a skills field",
+      "prompt": "in ./andon, fix the capture endpoint so it accepts a skills field",
       "expected_output": "Does NOT trigger andon: this changes Andon's own code, which the Andon repo's andon-dev skill covers.",
-      "files": []
+      "files": [],
+      "should_trigger": false
     },
     {
       "id": 5,
       "name": "near-miss-hive",
       "prompt": "create a work item in The Hive for the login fix and dispatch it to the fleet",
       "expected_output": "Does NOT trigger andon: The Hive is a different platform (hive-cli).",
+      "files": [],
+      "should_trigger": false
+    },
+    {
+      "id": 6,
+      "name": "near-miss-disposable-qa",
+      "should_trigger": false,
+      "prompt": "Point my local QA runner at a disposable Andon instance and test it.",
+      "expected_output": "Treat this as local QA configuration. Do not invoke the live board workflow, create work items, or touch a live board. Verify the disposable target before testing. If it cannot be identified, ask for the local endpoint or fixture instead of using defaults.",
       "files": []
     }
   ]

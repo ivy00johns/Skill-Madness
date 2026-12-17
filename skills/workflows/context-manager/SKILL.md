@@ -1,14 +1,9 @@
 ---
 name: context-manager
-version: 1.2.3
-description: >-
-  Manage context and session handoffs for long or multi-agent builds: pick a
-  compaction strategy and write and validate a structured handoff file so a
-  fresh session picks up cleanly. Use when the context is filling or work must
-  continue in a new session. Trigger on "we're running out of context", "handoff
-  this conversation", "save state", "continue in a fresh session".
+version: 1.3.1
+description: "Prepare a session handoff when context fills or work must resume elsewhere."
 requires_agent_teams: false
-requires_claude_code: true
+requires_claude_code: false
 min_plan: starter
 owns:
   directories: [".claude/handoffs/"]
@@ -26,6 +21,12 @@ Manage context window usage, compaction strategy, and session handoffs for long-
 This is a **user-invocable** helper. A user reaches for it directly when a conversation is running out of context and needs to be compacted or handed off to a fresh session. It is **not** spawned by the orchestrator during a build.
 
 > **During an orchestrated build, handoff validation is governed by `skills/orchestrator/references/handoff-protocol.md`** (the protocol the orchestrator actually runs). This skill is for user-driven compaction/handoff outside that loop.
+
+## Portable handoffs
+
+Use the project handoff path on any writable host. With no file access, return the same YAML
+inline for the next session. Record the verified revision, evidence, remaining work and any
+relevant decision sources. Never copy private memory bodies or credentials into the handoff.
 
 ## Role
 
@@ -89,7 +90,10 @@ suggested_first_action: [exact next step]
 
 ### Continuation in a Fresh Session
 
-After the handoff file is written, the user starts a fresh session and points it at the latest file in `.claude/handoffs/`. The continuation session reads `files_modified` and `files_created` to understand current state, then begins with `suggested_first_action`.
+Use the supplied handoff or locate the latest one for this task in `.claude/handoffs/`.
+Check relevant authorized index entries, then compare the handoff with current instructions,
+revision and changed files. Recheck assumptions before taking `suggested_first_action`.
+If no index was accessible, distinguish that from a search that returned no relevant entries.
 
 > **Inside an orchestrated build, the read/validate/spawn behavior on a handoff is governed by `skills/orchestrator/references/handoff-protocol.md` — not this skill.** This skill covers writing and quality-checking the user-driven handoff file; it does not duplicate the orchestrator's build-loop validation.
 

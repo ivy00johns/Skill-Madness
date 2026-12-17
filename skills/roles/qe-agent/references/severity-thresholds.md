@@ -34,8 +34,9 @@ The orchestrator blocks the build if **any** of the following hold:
 1. The `blockers` array contains an entry with `severity == "CRITICAL"`.
 2. `scores.contract_conformance.score < 3`.
 3. `scores.security.score < 3`.
-4. `status` is `FAIL` or `BLOCKED`.
-5. The report is missing any of the required keys or is not valid against `qa-report-schema.json`.
+4. `status` differs from `PASS` or `gate_decision.proceed` is false.
+5. Any suite reports a failure or skip, or the entire run has zero passes. Use all-zero counts only for inapplicable suites. Record unexecuted required checks as skipped.
+6. The report is missing any of the required keys or is not valid against `qa-report-schema.json`.
 
 Otherwise the build is allowed to complete. The orchestrator does not negotiate — these thresholds are hardcoded. Note: the other three score dimensions (`correctness`, `completeness`, `code_quality`) are scored but do **not** gate, even below 3.
 

@@ -1,11 +1,7 @@
 ---
 name: caveman
-version: 1.1.2
-description: >-
-  Ultra-compressed reply mode: cuts response tokens about 75% by dropping
-  articles, filler and hedging while keeping code, errors and paths exact.
-  Persists until "stop caveman" or "normal mode". Trigger on "caveman mode",
-  "talk like caveman", "less tokens", "be terse", "/caveman".
+version: 1.1.3
+description: "Use terse caveman replies when requested. Keep paths, errors and code exact."
 requires_agent_teams: false
 requires_claude_code: false
 min_plan: starter
@@ -16,6 +12,7 @@ owns:
 allowed-tools: []
 composes_with: []
 spawned_by: []
+composes_with: ["prose-slop-guard"]
 ---
 
 # caveman

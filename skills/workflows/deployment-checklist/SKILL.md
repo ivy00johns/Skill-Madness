@@ -1,8 +1,7 @@
 ---
 name: deployment-checklist
-version: 1.2.1
-description: |
-  Run pre-deployment verification before pushing to staging or production — build, tests, env config, security, DB, infra, integration — and return a READY / NOT READY verdict. Trigger on: "pre-deploy check", "deployment checklist", "ready to ship", "is this ready for prod", "deploy readiness", "release checklist", "can we deploy", "verify the build before deploying", "pre-flight check".
+version: 1.2.2
+description: "Verify readiness for a staging or production deployment before release."
 requires_agent_teams: false
 requires_claude_code: true
 min_plan: starter

@@ -1,12 +1,7 @@
 ---
 name: interactive-doc
-version: 1.2.3
-description: >-
-  Produce documentation as an Obsidian-friendly markdown source plus a
-  self-contained HTML companion built from it: render an existing research .md,
-  or write both for a new doc. Use for architecture deep-dives, concept
-  explainers with demos, or repo comparisons. Trigger on "interactive doc",
-  "Obsidian doc", "explainer", "render this research", "compare these repos".
+version: 1.2.4
+description: "Render Markdown as self-contained HTML for interactive docs, keeping the editable source."
 allowed-tools: ["Read", "Write", "Edit", "Glob", "Grep"]
 requires_agent_teams: false
 requires_claude_code: false
@@ -30,6 +25,7 @@ This skill handles two distinct jobs. Identify which one applies before doing an
 The user has an existing markdown file (often deep-research notes, an Obsidian vault page, or a long analysis) and wants an HTML companion. The .md is **canonical and read-only by default** — your job is to read it carefully and produce HTML that respects what's there. You may, however, **offer** to suggest edits to the .md if rendering reveals genuine gaps or contradictions; only make those edits if the user says yes.
 
 Steps:
+
 1. Read the source .md in full — frontmatter, body, links, embedded diagrams, the lot. Don't skim.
 2. Identify the doc type (architecture map, concept explainer, comparison, or other) from the content. If unclear, ask.
 3. Read `references/house-style.md` and the relevant doc-type reference.
@@ -42,6 +38,7 @@ Steps:
 The user wants a new doc. No source exists yet. Write the **.md first** as the substantive document, then derive the HTML from it.
 
 Steps:
+
 1. Establish what's being documented — concrete component names, file paths, real data. Generic examples produce generic docs; ask for specifics if they're missing.
 2. Pick the doc type and read the relevant references plus `references/house-style.md` and `references/markdown-document.md`.
 3. Write the .md as a real Obsidian-native document — YAML frontmatter, callout blocks, wiki links, Mermaid diagrams, file-referenced code blocks. Full prose. The .md should stand on its own.
@@ -71,7 +68,7 @@ If the user's request doesn't fit any of these, you can adapt the house style to
 
 Always paired, same slug:
 
-```
+```text
 docs/<topic-slug>.md
 docs/<topic-slug>.html
 ```
@@ -126,6 +123,7 @@ In the HTML, the path becomes a small badge under the code block.
 This is the one place where "single source of truth" gets a careful exception. The .md has Mermaid; the HTML has hand-SVG. They depict the *same conceptual diagram* but are written independently.
 
 Why both:
+
 - Mermaid in the .md is essential for Obsidian rendering, grep-ability, and tools that ingest your vault.
 - Hand-SVG in the HTML is what makes the rendered version feel handmade and not Mermaid-stamped.
 
@@ -140,6 +138,7 @@ For Workflow A specifically: if the source .md has Mermaid diagrams, draw the ha
 User: "Render this research doc as an interactive HTML." [attaches `hive-orchestrator-research.md`]
 
 You:
+
 1. Read the .md in full.
 2. Note: it's an architecture deep-dive on the Hive orchestrator. Type → architecture-map.
 3. Read `references/architecture-map.md` and `references/house-style.md`.
@@ -152,6 +151,7 @@ You:
 User: "Create a doc explaining how SKILL.md works as an operational contract."
 
 You:
+
 1. Confirm the substance — what does the user know about this? Where does it live in the code? What sources can you draw from? (Check past conversations if available and if it'd help.)
 2. Pick type → concept explainer (it's pedagogical, wants a live demo).
 3. Read references for concept-explainer, house-style, markdown-document.

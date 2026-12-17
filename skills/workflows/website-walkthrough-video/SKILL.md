@@ -1,13 +1,7 @@
 ---
 name: website-walkthrough-video
-version: 1.4.1
-description: >-
-  Make a smooth scrolling walkthrough video of a whole website: capture every
-  page full-length at desktop and mobile widths, then render one mp4 that pans
-  down each page. Use for demo reels, launch clips or before/after redesigns;
-  prefer its scripts over hand-driving screenshots. Trigger on "walkthrough
-  video", "video tour of the site", "record the site", "make a reel of the
-  site".
+version: 1.4.2
+description: "Render a scrolling site tour for desktop and mobile from full-page captures."
 compatibility: Claude Code; requires ffmpeg + Node.js + Playwright (Chromium)
 requires_claude_code: true
 requires_agent_teams: false
@@ -16,6 +10,7 @@ allowed-tools: ["Read", "Write", "Edit", "Bash", "Glob", "Grep"]
 owns:
   directories: []
   patterns: []
+composes_with: ["playwright"]
 ---
 
 # Website Walkthrough Video

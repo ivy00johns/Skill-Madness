@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Skill Madness · Field guide</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#faf8f1;color:#272520;font:16px/1.5 system-ui,sans-serif}
+main{max-width:1120px;padding:5vw 4vw;margin:auto}
+header{display:flex;gap:28px;align-items:center;border-bottom:3px solid;padding-bottom:24px}
+h1{font:normal clamp(44px,7vw,88px)/1 Georgia,serif;letter-spacing:-.055em;margin:0}
+header span{margin-left:auto;font:italic 24px Georgia,serif;color:#993719}
+form{display:flex;flex-wrap:wrap;gap:10px;margin:24px 0 12px}
+input,select{font:inherit;color:inherit;background:white;border:1px solid #79746b;padding:12px;max-width:100%;border-radius:4px}
+input{flex:1 1 22em}summary{cursor:pointer;display:grid;grid-template-columns:8em 1fr auto;align-items:center;gap:16px;padding:18px 0}
+summary:after{content:'+';font-size:24px}details[open] summary:after{content:'−'}
+summary:hover strong,details[open] strong{color:#993719}
+details{border-top:1px solid #ccc6b9}strong{font-size:20px;overflow-wrap:anywhere}
+small,output{font:13px/1.4 monospace;color:#5d554d}output{display:block;margin-bottom:16px}
+section{max-width:76ch;margin:0 0 28px 9em;overflow-wrap:anywhere}
+code{font-size:14px}a{color:#80401b}p{margin:0 0 14px}
+@media(max-width:650px){header{display:block}summary{grid-template-columns:1fr auto;gap:4px}summary small{grid-column:1/-1}section{margin-left:0}}
+</style>
+<main>
+<header><h1>Skill Madness</h1><span>Field guide</span></header>
+<form role="search">
+<input type="search" aria-label="Search skills" placeholder="Search skills, tasks and phrases">
+<select aria-label="Category"><option value="">All categories</option></select>
+<select aria-label="Installed file"><option value="">All file states</option></select>
+</form>
+<output aria-live="polite"></output>
+<div id="list"></div>
+</main>
+<script type="application/json" id="catalog">__SKILLS__</script>
+<script>
+const rows=JSON.parse(document.querySelector('#catalog').textContent)
+const form=document.querySelector('form'), [search,category,state]=form.elements
+for(const [field,key] of [[category,'category'],[state,'installed']]){
+  for(const value of new Set(rows.map(r=>r[key])))field.add(new Option(value,value))
+}
+function element(tag,text){
+  const e=document.createElement(tag)
+  e.textContent=text
+  return e
+}
+const entries=rows.map(r=>{
+  const details=element('details',''), summary=element('summary',''), body=element('section','')
+  summary.append(element('small',r.category),element('strong',r.name))
+  const source=element('a',r.source)
+  source.href='https://github.com/ivy00johns/Skill-Madness/blob/main/'+r.source
+  source.textContent='View on GitHub main ↗'
+  body.append(element('p',r.description),element('p',
+    [r.mode||r.status,r.quality,'Installed file: '+r.installed].join(' · ')),
+    element('p',r.reason),element('code',r.source),element('br',''),source)
+  details.append(summary,body)
+  document.querySelector('#list').append(details)
+  return {details,r,text:[r.name,r.description,r.category].join(' ').toLowerCase()}
+})
+function refresh(){
+  let count=0
+  const words=search.value.toLowerCase().trim().split(/\s+/)
+  for(const {details,r,text} of entries){
+    details.hidden=!!((category.value&&category.value!==r.category)||
+      (state.value&&state.value!==r.installed)||!words.every(w=>text.includes(w)))
+    if(!details.hidden)count++
+  }
+  document.querySelector('output').textContent=count+' of '+rows.length+' skills · Declared requirements only. Open a row for details.'
+}
+form.oninput=refresh
+form.onsubmit=e=>e.preventDefault()
+refresh()
+</script>
+</html>

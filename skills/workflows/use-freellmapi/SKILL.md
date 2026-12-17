@@ -1,12 +1,7 @@
 ---
 name: use-freellmapi
-version: 1.5.2
-description: >-
-  Wire a project or coding agent (Claude Code, Codex, Gemini CLI, Aider and
-  others) to FreeLLMAPI, a local proxy over ~30 free LLM tiers, so prototypes
-  don't pay for API calls. Rewires base_url and key behind an env toggle and
-  verifies with a live call. Trigger on "use freellmapi", "switch this to free
-  models", "stop paying for openai here", "free models for my coding agent".
+version: 1.5.3
+description: "Configure FreeLLMAPI for a project or coding agent."
 requires_agent_teams: false
 requires_claude_code: false
 min_plan: starter

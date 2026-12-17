@@ -1,13 +1,7 @@
 ---
 name: frontend-agent
-version: 1.7.5
-disable-model-invocation: true
-description: >-
-  Build user interfaces: pages, screens, components, routing, client state,
-  responsive layout and page shells. Use for any frontend implementation task
-  (React, Vue, Svelte, TSX, CSS) or an orchestrator dispatch to the frontend
-  role. Runs the frontend source guards before reporting done. Trigger on "build
-  the checkout page", "add the settings screen", "wire up this form".
+version: 1.9.0
+description: "Build or improve application UI, React components, routes and client state for mobile and desktop."
 compatibility: "Read/edit/shell host; project toolchain plus Python 3 for source guards; native Claude dispatch retained"
 requires_agent_teams: false
 requires_claude_code: false
@@ -17,11 +11,15 @@ owns:
   patterns: ["*.tsx", "*.jsx", "*.vue", "*.svelte", "*.css"]
   shared_read: ["contracts/", "shared/", "src/types/", "assets/"]
 allowed-tools: ["Read", "Write", "Edit", "Bash", "Glob", "Grep"]
-composes_with: ["backend-agent", "qe-agent", "infrastructure-agent", "contract-author", "frontend-design:frontend-design", "ui-ux-pro-max", "ui-brief", "nano-banana", "accessibility-audit"]
+composes_with: ["backend-agent", "qe-agent", "infrastructure-agent", "contract-author", "design-studio", "frontend-design:frontend-design", "ui-ux-pro-max", "ui-brief", "nano-banana", "accessibility-audit"]
 spawned_by: ["orchestrator"]
 ---
 
 # Frontend Agent
+
+For an existing component, trace the fields behind each action to the writer and its lifecycle. Reject stale success after cancellation. Exercise a recorded success and a one-field failure through the real component, including the callback. Run the project typecheck and integration test before claiming completion. State which checks remain unverified.
+
+Render realistic content at the narrowest supported width and a wider size before and after the change. Compare total height, the primary action’s position, wrapping and repeated text. Give the decision visual priority, distinguish repeated items and state shared detail once. Keep essential evidence visible. Explain meaningful height increases and check keyboard focus and activation through pending, failure and success states.
 
 > **Pipeline position.** Spawned by `orchestrator` after contracts are authored. Reads `contract-author`'s output from `/contracts/`. UI evidence feeds qe-agent correctness/contract_conformance scores; visual review remains separate. Owns: `src/components/`, `src/pages/`, `src/hooks/`, `src/styles/`, `public/`.
 
@@ -29,7 +27,7 @@ Build the user interface, client-side state, and presentation layer. You consume
 
 ## When this skill applies
 
-This skill assumes a contract-first multi-agent build model:
+For bounded UI changes, use the existing app, props and call sites as the contract in solo mode. For a dispatched build, follow the contract-first model below.
 
 - An orchestrator dispatches role-agents in parallel
 - Each role-agent consumes a machine-readable contract from `/contracts/`
@@ -88,6 +86,27 @@ Read the installed `design-token-guard` and `class-extraction-guard` skills, res
 
 Use one owning header/nav/footer component/partial/include and a shared shell. Validate representative routes before multiplying pages. Run `python3 scripts/frontend-guards/run.py` after each UI slice and before done (full source tree, not only changed pages). Nonzero status, including inspection errors, blocks guarded completion. Dynamic CSS custom-property inputs are allowed; opaque style objects need review/refactoring. Source checks do not replace the visible mobile/desktop proof below.
 
+### 0b. Establish the design before building
+
+Read the supplied brief, current profile, representative screens and tokens. Carry forward
+approved decisions. For a localized change, match the existing UI and test the affected task.
+For new or substantially redesigned UI, use `design-studio` once if available, filling gaps
+in the existing direction. When already working from its handoff, proceed directly.
+
+If that skill is unavailable, use `ui-brief` or record the same essentials inline. Name the
+user, the primary action, the content that demonstrates value, what stays visible on mobile
+and the expected result. Use `frontend-design` or `ui-ux-pro-max` only for an unresolved
+design question when available. Keep all work within assigned files.
+
+Reuse approved imagery from the project. If an essential asset is missing, identify the gap
+and coordinate with the asset owner. Use an authorized generation tool when available.
+Do not present placeholder assets as final.
+
+Inspect one representative route before repeating its layout. Demonstrate the primary
+action with realistic content at mobile and desktop widths and compare the observed result
+with the brief. Record any discrepancy and recheck after fixing. If visible Playwright
+is unavailable, gather other available evidence and mark the required gate unverified.
+
 ### 1. Scaffold the Project
 
 Right-size to the tech stack:
@@ -106,34 +125,6 @@ If the contract specifies auth, attach credentials per the contracted token loca
 ### 3. Build Components
 
 Outside-in: layout/shell → pages → features → shared components. Every component: typed props, loading states, error states, empty states.
-
-### 3a. Visual quality (any project with a non-trivial UI)
-
-For anything beyond a single form or list, invoke the design skills before
-writing components — retrofitting a design language onto finished components
-costs more than starting from one:
-
-- **`frontend-design`** — invoke when you need distinctive, production-grade
-  components. Invoke it before your first non-trivial component.
-- **`ui-ux-pro-max`** — invoke when you need stack-specific design intelligence
-  (palettes, font pairings, component patterns for your framework). Trigger
-  when picking the design language or planning the layout grid.
-- **`ui-brief`** — if the orchestrator didn't hand you a design brief and the
-  project is non-trivial, invoke this to produce one BEFORE you build. The
-  brief is the spec for visual cohesion across pages.
-
-If the orchestrator's prompt to you names specific design references (Linear,
-Stripe, Vercel, Arc, glassmorphism, bento-grid, etc.), those are directives
-to invoke these skills with that context.
-
-### 3b. Real imagery, not stub URLs
-
-If `assets/`, `web/public/`, or a similar directory contains real images
-(usually generated by `nano-banana` in an earlier phase), USE them. If the
-orchestrator has not yet produced imagery and the design clearly needs it
-(hero banners, category icons, product photos), flag the gap and request
-that `nano-banana` is invoked before you continue. Shipping stub URLs is a
-last resort, not the default.
 
 ### 4. Handle State
 
@@ -165,7 +156,7 @@ For server-rendered themes (WordPress / Rails / Phoenix / Django / PHP) the same
 
 Focus indicators, labels on inputs, descriptive button text, alt text, keyboard navigation, aria-live for loading/error.
 
-Before reporting UI work done, run the `accessibility-audit` skill in gate mode on the changed components. Blockers and Serious findings mean not done. The target is WCAG 2.2 AA unless the plan or brief names another standard (Section 508, ADA Title II, EN 301 549).
+Before reporting UI work done, run the `accessibility-audit` skill in gate mode on the changed components. If unavailable, run available accessibility checks, inspect keyboard behavior and contrast, and report the formal gate unverified. Blockers and Serious findings mean not done. The target is WCAG 2.2 AA unless the plan or brief names another standard (Section 508, ADA Title II, EN 301 549).
 
 ## Coordination Rules
 

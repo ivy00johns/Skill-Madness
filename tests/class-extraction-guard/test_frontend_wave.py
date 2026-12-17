@@ -303,7 +303,7 @@ class FrontendWave(unittest.TestCase):
             self.assertEqual(result.returncode, 0, result.stderr)
         native = fake / "integrations/claude-code/roles/frontend-agent/SKILL.md"
         self.assertIn('spawned_by: ["orchestrator"]', native.read_text())
-        self.assertIn("disable-model-invocation: true", native.read_text())
+        self.assertNotIn("disable-model-invocation: true", native.read_text())
         portable = fake / "integrations/gemini-cli/skills"
         self.assertEqual(len(list(portable.glob("*/SKILL.md"))), 12)
         self.assertIn("Explicit solo mode", (portable / "frontend-agent/SKILL.md").read_text())
@@ -314,7 +314,7 @@ class FrontendWave(unittest.TestCase):
         for path in paths:
             text = path.read_text()
             self.assertIn("requires_claude_code: false", text, str(path))
-            self.assertIn("disable-model-invocation: true", text)
+            self.assertEqual("disable-model-invocation: true" in text, path.parent.name != "frontend-agent")
             self.assertIn("solo", text.lower())
             self.assertIn("UNVERIFIED", text)
             self.assertNotIn("For single-agent or ad-hoc work, this skill is not the right tool.", text)

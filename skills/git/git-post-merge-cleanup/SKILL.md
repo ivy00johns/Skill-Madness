@@ -1,12 +1,7 @@
 ---
 name: git-post-merge-cleanup
-version: 1.3.1
-description: >-
-  Clean up stale git state after merges in one pass: merged local branches,
-  tracking refs whose remote is gone, and worktrees that look modified but are
-  already on main. Scans, shows a plan, acts only on confirmation; supports
-  --dry-run and --yes. Use after a batch of PRs lands. Trigger on "clean up
-  branches", "prune branches", "stale branches", "clean up worktrees".
+version: 1.3.2
+description: "Clean merged branches and worktrees after a merge when branch cleanup is requested."
 requires_agent_teams: false
 requires_claude_code: false
 min_plan: starter

@@ -1,12 +1,7 @@
 ---
 name: work-item-brief
-version: 1.1.2
-description: >-
-  Write a durable, agent-ready work-item brief: behavioral acceptance criteria,
-  types and signatures, explicit out-of-scope, no brittle file or line
-  references, so an agent can finish it unattended. Use after grill-me or
-  plan-builder, before dispatch. Trigger on "make a work-item brief", "write the
-  agent brief", "make this dispatchable", "brief this".
+version: 1.1.3
+description: "Write an implementation brief for one work item with testable acceptance criteria."
 requires_agent_teams: false
 requires_claude_code: false
 min_plan: starter

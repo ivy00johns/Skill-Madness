@@ -1,12 +1,7 @@
 ---
 name: llm-wiki
-version: 1.3.1
-description: >-
-  Bootstrap and run an LLM-maintained knowledge base for a project or domain, a
-  compounding wiki rather than RAG, with setup, ingest, query and lint modes.
-  Trigger on "set up a wiki for X", "build me a knowledge base", "set up my
-  second brain", and inside a wiki on "add this to the wiki" or "what does the
-  wiki say about X".
+version: 1.3.2
+description: "Build and maintain a linked knowledge base for project research and sources."
 requires_agent_teams: false
 requires_claude_code: false
 min_plan: starter

@@ -1,13 +1,7 @@
 ---
 name: fix-until-green
-version: 1.0.2
-description: >-
-  Drive a failing build to passing: run the full gate (tests, lint, typecheck),
-  fix one root cause, re-run everything, until all three exit clean. Hard cap,
-  no-progress detection, no cheating the gate. Use when asked to drive red tests
-  or CI green, or as the QE inner loop; not merely because a test failed.
-  Trigger on "fix until green", "make the tests pass", "get CI green", "loop
-  until tests pass".
+version: 1.0.3
+description: "Run failing checks and fix regressions when asked to iterate until green."
 requires_claude_code: true
 min_plan: starter
 disable-model-invocation: true

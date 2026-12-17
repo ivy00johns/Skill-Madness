@@ -77,11 +77,19 @@ def terminate(process):
     except subprocess.TimeoutExpired:
         os.killpg(process.pid, signal.SIGKILL)
         process.wait()
-    # A parent can exit while its children survive TERM. Always clean its group.
-    try:
-        os.killpg(process.pid, signal.SIGKILL)
-    except ProcessLookupError:
-        pass
+        return
+    # A parent can exit while its children survive TERM. On macOS the group
+    # may transiently return EPERM while its last child is being reaped.
+    for attempt in range(4):
+        try:
+            os.killpg(process.pid, signal.SIGKILL)
+            return
+        except ProcessLookupError:
+            return
+        except PermissionError:
+            if attempt == 3:
+                raise
+            time.sleep(0.02)
 
 
 def run_guarded(command, budget, frozen, state_dir):
@@ -136,10 +144,10 @@ def run_guarded(command, budget, frozen, state_dir):
                     break
                 time.sleep(0.05)
             if receipt['status'] != 'running':
-                terminate(process)
-                break
+                break  # finally terminates the active group
             code = process.wait()
-            terminate(process)  # no orphaned background processes on success/failure
+            finished, process = process, None
+            terminate(finished)  # avoid signalling a re-used PID during final cleanup
             if frozen_digest(frozen['paths']) != frozen['sha256']:
                 receipt['status'] = 'verifier_changed'
                 break
@@ -152,7 +160,10 @@ def run_guarded(command, budget, frozen, state_dir):
         receipt.update(status='blocked', error=str(exc))
     finally:
         if process:
-            terminate(process)
+            try:
+                terminate(process)
+            except OSError as exc:
+                receipt.update(status='blocked', error='process cleanup failed: ' + str(exc))
         receipt['seconds'] = time.monotonic() - started
         # A refused restart must not erase the original consumed liability.
         if receipt['dispatches'] or not (state / 'receipt.json').exists():

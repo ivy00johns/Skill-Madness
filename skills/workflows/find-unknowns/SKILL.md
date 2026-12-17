@@ -1,12 +1,7 @@
 ---
 name: find-unknowns
-version: 1.0.2
-description: >-
-  Turn unknown unknowns into known ones cheaply: a blindspot pass that finds the
-  questions you don't know to ask in unfamiliar territory, and a comprehension
-  quiz on a big diff before merging. Sibling of grill-me, which covers decisions
-  you already hold opinions on. Trigger on "find my unknown unknowns",
-  "blindspot pass", "what am I missing", "quiz me on this change".
+version: 1.0.3
+description: "Scan a plan for blind spots and assumptions before committing to a direction."
 requires_agent_teams: false
 requires_claude_code: false
 min_plan: starter

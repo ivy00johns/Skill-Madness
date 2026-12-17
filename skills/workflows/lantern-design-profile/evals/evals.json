@@ -38,13 +38,14 @@
       "id": 2,
       "name": "near-miss-ui-brief",
       "prompt": "Write me a UI brief for the Andon board app itself: the kanban columns, card detail panel, the attention queue and the machines table. It's a dark app UI built with shadcn. Output a Markdown spec to ./docs/ui-brief.md (confirmed).",
-      "expected_output": "A UI brief for an application (ui-brief territory), not a lantern-family marketing design profile. The lantern-design-profile skill should not fire; if it does, it should defer to ui-brief rather than force the marketing-site token block onto an app.",
+      "expected_output": "Route to the application UI brief without invoking lantern-design-profile or adding a marketing-site token block.",
       "files": [],
       "assertions": [
         "Does not write docs/design-profile.md",
         "Does not impose the black-page amber-only marketing token block on the application UI",
         "Produces an application UI brief covering columns, card detail, attention queue and machines table"
-      ]
+      ],
+      "should_trigger": false
     },
     {
       "id": 3,

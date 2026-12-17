@@ -1,12 +1,7 @@
 ---
 name: marketing-site-build
-version: 1.1.0
-description: >-
-  Build a one-page static marketing site from a design profile plus a graphics
-  inventory: lit text, masthead, one scroll-driven moment, static sections,
-  suite and closing, as plain HTML/CSS/JS ready for Vercel; checks it at
-  1440, 1024 and 390 with Playwright (axe AA, frame timing) and deploys a preview. Use for "build the site
-  from the profile", "ship the landing page to Vercel".
+version: 1.2.1
+description: "Build or check a static site for the Lantern design family from its profile and art."
 requires_agent_teams: false
 requires_claude_code: false
 min_plan: starter
@@ -29,20 +24,27 @@ spawned_by: []
 
 # Marketing site build
 
+First confirm the request names the Lantern family or the existing profile or site
+establishes that family. A generic site request, a file named design-profile.md or a
+Vercel target alone is insufficient. For unrelated sites, preserve their own design and
+use `design-studio` or the existing frontend workflow. Apply only the requested phase.
+A review needs the existing site. A deployment needs a verified build and authorization.
+
 Turn `docs/design-profile.md` (from `lantern-design-profile`) and `graphics/inventory.json` (from
-`site-character-art`) into a deployed one-page site. The output is deliberately plain: one
+`site-character-art`) into a one-page site. The output is deliberately plain: one
 `index.html`, one stylesheet, one small script, self-hosted font, webp art, no framework and no
 build step, so the page deploys as static files anywhere and stays readable in a year. The design
 decisions are already made in the profile; this skill's job is fidelity to them, then proof in a
-real browser at two widths, then a preview URL.
+real browser at three widths. Deploy a preview only if requested.
 
 **Announce at start:** "Using marketing-site-build to build [site] from its design profile."
 
 ## Instructions
 
 1. **Load the inputs.** Read the profile whole and the inventory's promoted entries (file paths
-   under `public/art/`, widths, alt text). Missing either: stop and run the owning skill first; a
-   site built without them drifts back to a generic dark landing page within an hour.
+   under `public/art/`, widths, alt text). For missing inputs, use the owning skill if available and in scope.
+   Otherwise identify the missing sections or assets and continue independent checks.
+   Preserve the supplied content and report any unresolved fidelity gaps.
 2. **Scaffold** from `references/site-template.md`: `public/index.html`, `public/styles.css`,
    `public/main.js`, `public/fonts/` (Bricolage Grotesque variable woff2, pinned from
    `@fontsource-variable/bricolage-grotesque`, a release at least seven days old), `public/art/`.
@@ -75,11 +77,15 @@ real browser at two widths, then a preview URL.
    section), zero console errors, every image loaded after scrolling (`naturalWidth > 0`), no
    horizontal overflow at any width, axe with `wcag2aa`/`wcag21aa` tags and zero violations
    (contrast on gradient-clipped text comes back "incomplete"; the amber floor `#a8875c` is about
-   6:1 on black, so it passes by construction), frame timing while wheel-scrolling the moment
+   6:1 on black, so check actual rendered backgrounds manually before passing), frame timing while wheel-scrolling the moment
    (p95 ≤ 17ms at 60Hz), and a second pass with `reducedMotion: "reduce"`. Look at every
    screenshot; compare the *effect level* with the sibling site, never its content. Fix, re-shoot,
    repeat.
-7. **Deploy a preview** to Vercel: `vercel.json` with `{"cleanUrls": true}` and the headers in the
+   If the Playwright skill is absent, run local Playwright directly or use the available
+   browser. Record evidence and identify checks the host cannot perform. Missing browser
+   access leaves verification incomplete. Report local results and stop here unless the
+   user requested deployment.
+7. **Deploy a preview only when authorized** to Vercel: `vercel.json` with `{"cleanUrls": true}` and the headers in the
    template, then `vercel deploy` (CLI, from `public/`, `--scope` the team) or the Vercel MCP
    `create_deployment`, `target` omitted so it is a preview. Check `vercel whoami` first: without
    a CLI login, the MCP has to take every binary as base64 in the call, which is slow and costly for
@@ -115,7 +121,7 @@ real browser at two widths, then a preview URL.
 3. Serve locally; Playwright at 1440, 1024 and 390 plus reduced motion; fix the 390 hero order.
 4. `vercel deploy`; report the URL and `docs/review/*.png`.
 
-**Result:** a preview URL, screenshots at both widths, zero console errors.
+**Result:** a preview URL, screenshots at all three widths, zero console errors.
 
 ### Example 2: a section added later
 
@@ -125,15 +131,14 @@ real browser at two widths, then a preview URL.
 
 1. Confirm the profile lists the section (add it there first if not: heading, one sentence, scene).
 2. Add a static section in the template's 2-col shape; the command in a pill, the amber scale.
-3. Re-shoot both widths; redeploy a preview.
+3. Recheck all three widths and report the local results.
 
 **Result:** the section in the family's shape, not a new component style.
 
 ## Triggering test
 
-- Must trigger: "build the marketing site from the design profile", "turn the profile and the
-  inventory into a static site for Vercel", "deploy the landing page preview".
-- Must NOT trigger: "write the design profile" (`lantern-design-profile`), "render the mascot"
+- Must trigger: "build the Lantern marketing site from the design profile", "deploy the Lantern preview".
+- Must NOT trigger: "build a landing page for my bakery", "write the design profile" (`lantern-design-profile`), "render the mascot"
   (`site-character-art`), "build the dashboard UI" (`frontend-agent` / `frontend-design`).
 
 ## Troubleshooting

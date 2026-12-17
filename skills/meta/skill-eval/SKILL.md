@@ -1,12 +1,7 @@
 ---
 name: skill-eval
-version: 0.1.2
-description: >-
-  Measure whether a skill actually helps: build a `claude plugin eval` suite,
-  run it with and without the skill under a required spend cap, and read the
-  delta. Use when adding evals to a skill, converting evals.json, re-checking
-  skills after a model upgrade, or deciding if a skill should be cut. Trigger
-  on: "plugin eval", "eval this skill", "does this skill help", "skill delta".
+version: 0.2.1
+description: "Measure whether a skill helps when compared with a baseline under a spend cap."
 requires_agent_teams: false
 requires_claude_code: true
 min_plan: starter
@@ -68,9 +63,9 @@ skill directory as the target:
 
 | Mode                               | Cost     | What it does                                                                                                                                                                                                     |
 | ---------------------------------- | -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `convert <skill> [--negative "…"]` | free     | Each `evals.json` entry → a case dir with `prompt.md`, a display-only "skill fired" check and a judge rubric from its assertions. `--negative` adds a must-not-fire case. Existing case dirs are kept untouched. |
+| `convert <skill> [--negative "…"]` | free     | Each `evals.json` entry → a case dir with `prompt.md`, a trigger check (set `should_trigger: false` for a near miss) and a judge rubric from its assertions. `--negative` adds a must-not-fire case. Existing case dirs are kept untouched. |
 | `lint <skill>…`                    | free     | Enforces the runner's floor rules (below), flags sandbox-breaking paths, and prints the suite's session count and paid-grader count.                                                                             |
-| `lint --all skills/` | free | The same checks for every skill that has plugin-eval cases. CI runs this on every PR. |
+| `lint --all skills/` | free | Validate source suites, fixture paths and native cases. CI adds `--require-plugin` to catch missing native coverage. |
 | `run <skill> --max-cost-usd N`     | **usage** | Lints, then runs `claude plugin eval` with/without ablation and a local-only report. The cap is required; there is no default.                                                                                   |
 | `report <skill>`                   | free     | Δ, scores and the real `costUsd` from the latest `evals/results/*/aggregate-result.json`.                                                                                                                        |
 

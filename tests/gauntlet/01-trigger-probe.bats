@@ -45,8 +45,9 @@ flagged = sorted(
 )
 assert explicit == flagged, (explicit, flagged)
 assert mode["backend-agent"] == "explicit"
+assert mode["frontend-agent"] == "must_fire"
 assert mode["payload-cms"] == "optional"
-assert sum(1 for m in mode.values() if m == "must_fire") == 49
+assert sum(1 for m in mode.values() if m == "must_fire") == 50
 assert len(mode) == 76
 PY
   run python3 "$TMP/probe_test.py" "$PROBE"
@@ -230,14 +231,14 @@ PY
 }
 
 @test "trace-merge treats an explicit skill as reachable, not a false positive" {
-  echo '{"skill": "frontend-agent"}' > "$TMP/telemetry.jsonl"
+  echo '{"skill": "backend-agent"}' > "$TMP/telemetry.jsonl"
   run python3 "$REPO_ROOT/scripts/gauntlet/trace-merge.py" "$TMP/telemetry.jsonl" --matrix "$MATRIX"
   [ "$status" -eq 0 ]
   [[ "$output" != *"unexpected firing"* ]]
 }
 
 @test "score does not report an explicit skill as a missed must-fire" {
-  echo '{"skill": "frontend-agent"}' > "$TMP/trace.jsonl"
+  echo '{"skill": "backend-agent"}' > "$TMP/trace.jsonl"
   run python3 "$REPO_ROOT/scripts/gauntlet/score.py" "$TMP/trace.jsonl" --matrix "$MATRIX"
   [ "$status" -eq 0 ]
   # A one-record trace legitimately misses every OTHER must-fire skill, so the
@@ -245,7 +246,7 @@ PY
   # the section is absent would fail. The real invariant is narrower: an
   # explicit (disable-model-invocation) skill must never appear IN that list.
   missed_section="$(printf '%s\n' "$output" | sed -n '/## Missed must-fire skills/,/^## /p')"
-  [[ "$missed_section" != *"frontend-agent"* ]]
+  [[ "$missed_section" != *"backend-agent"* ]]
 }
 
 @test "score never counts a blocked or unproven record as fired" {

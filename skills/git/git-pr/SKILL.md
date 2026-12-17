@@ -1,12 +1,7 @@
 ---
 name: git-pr
-version: 1.5.1
-description: >-
-  PR title format, body structure and the gh CLI workflow for creating or
-  updating pull requests in this repo. Use when opening a PR, writing or
-  updating a PR description, or preparing changes for review, and whenever
-  you're about to run `gh pr create`. Trigger on "create a PR", "open a PR", "PR
-  description", "ready for review".
+version: 1.5.2
+description: "Draft a pull request for a branch and use gh to open it only when authorized."
 requires_agent_teams: false
 requires_claude_code: false
 min_plan: starter

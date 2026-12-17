@@ -25,7 +25,7 @@ These are spawned by the orchestrator during a multi-agent build. File ownership
 | db-migration-agent | `migrations/`, `seeds/`, `prisma/`, `alembic/`, `knex/migrations/` | `src/models/` | `src/` (non-migration) |
 | observability-agent | `src/telemetry/`, `src/logging/`, `monitoring/`, `alerts/` | `src/` | other agents' `src/` |
 | docs-agent | `docs/` *(excl. `docs/agents/` and `docs/adr/`)*, `README.md`, `CHANGELOG.md`, `CONTRIBUTING.md` | All (read-only) | `src/`, config files, test files, `docs/agents/`, `docs/adr/` |
-| code-review-agent | *(nothing — review only)* | All (read-only) | everything (read-only role) |
+| code-review-agent | `coordination/code-reviews/` for explicitly requested reports | All source (read-only) | All other files |
 | contract-author | `contracts/`, `schemas/`, `openapi.yaml`, `asyncapi.yaml` | `*` | `src/` |
 | contract-auditor | *(nothing — audit only)* | `contracts/`, `src/`, `backend/`, `frontend/`, `docs/` | everything (read-only role) |
 

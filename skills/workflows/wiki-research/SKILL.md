@@ -1,12 +1,7 @@
 ---
 name: wiki-research
-version: 2.3.2
-description: >-
-  Read the project's Obsidian-style wiki (index.md + wiki/) before exploring
-  code, a deep dive, or a review that needs project context. A few wiki pages
-  often replace crawling the raw source. Skip only for mechanical edits. Trigger
-  on "how does X work", "understand the architecture", or a build or review
-  where project context matters.
+version: 2.3.3
+description: "Query the project wiki for prior knowledge and sources before new research."
 requires_agent_teams: false
 requires_claude_code: false
 min_plan: starter

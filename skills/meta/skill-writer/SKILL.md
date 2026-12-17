@@ -1,11 +1,7 @@
 ---
 name: skill-writer
-version: 1.7.1
-description: >-
-  Write a new skill from scratch: SKILL.md with correct frontmatter, directory
-  layout, file ownership, references and a triggering test. Use when creating a
-  new role, meta, workflow or contract skill. Trigger on "write a new skill",
-  "create a skill", "add a skill for X", "scaffold a skill".
+version: 1.7.2
+description: "Write a new SKILL.md when creating a skill from scratch."
 requires_agent_teams: false
 requires_claude_code: false
 min_plan: starter
