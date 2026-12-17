@@ -1,7 +1,7 @@
 ---
 name: gaming-studio
 version: 1.1.0
-description: "Make, build or polish a playable browser or engine game, from prototype to game feel and replay."
+description: "Make, build or polish a playable game for a browser or engine, from prototype to game feel and replay."
 requires_agent_teams: false
 requires_claude_code: false
 min_plan: starter
