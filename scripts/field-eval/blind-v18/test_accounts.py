@@ -96,3 +96,24 @@ class Accounts(unittest.TestCase):
         self.assertEqual(check.args[0][:-3], generation.args[0][:len(check.args[0])-3])
         self.assertEqual(check.kwargs["env"], generation.kwargs["env"])
         self.assertEqual(generation.kwargs["env"]["CLAUDE_CONFIG_DIR"], os.environ["CLAUDE_CONFIG_DIR"])
+
+    def test_startup_preserves_keychain_user_without_inheriting_credentials(self):
+        import runpy
+
+        os.environ.update(
+            USER="tester", PATH="/bin", CLAUDE_CONFIG_DIR=str(self.home / ".claude-work"),
+            ANTHROPIC_API_KEY="ignored", CLAUDE_CODE_OAUTH_TOKEN="ignored",
+        )
+        # Stop at the first auth check, before any worker can start.
+        self.cli.side_effect = OSError("preflight reached")
+        with patch("verify.guard"), patch("os.umask"), patch.object(Path, "is_file", return_value=True), \
+                patch("sys.argv", ["run.py", str(self.home / "trial")]):
+            with self.assertRaisesRegex(OSError, "preflight reached"):
+                runpy.run_path(run.__file__, run_name="__main__")
+        self.cli.assert_called_once()
+        self.assertEqual(self.cli.call_args.args[0][-3:], ["auth", "status", "--json"])
+        env = self.cli.call_args.kwargs["env"]
+        self.assertEqual(env["USER"], "tester")
+        self.assertEqual(env["CLAUDE_CONFIG_DIR"], os.environ["CLAUDE_CONFIG_DIR"])
+        self.assertNotIn("ANTHROPIC_API_KEY", env)
+        self.assertNotIn("CLAUDE_CODE_OAUTH_TOKEN", env)
