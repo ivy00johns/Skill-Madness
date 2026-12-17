@@ -336,7 +336,10 @@ def cmd_run(args):
     if args.trust:
         cmd.append("--trust-plugin")
     print("+ " + " ".join(cmd), flush=True)
-    rc = subprocess.run(cmd).returncode
+    from claude_account import checked_claude
+    env = os.environ.copy()
+    cmd[:1] = checked_claude(env, os.getcwd(), targets=[args.skill])
+    rc = subprocess.run(cmd, env=env).returncode
     if rc == 2:
         print(f"stopped at the ${args.max_cost_usd} cap — partial results kept; "
               "raising the cap is the owner's call", file=sys.stderr)

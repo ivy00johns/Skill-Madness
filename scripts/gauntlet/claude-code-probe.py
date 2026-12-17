@@ -19,7 +19,12 @@ def run(skill, prompt, kind, model, cwd, timeout):
     t0 = time.time()
     cmd = ["claude", "-p", prompt, "--model", model, "--output-format", "stream-json",
            "--verbose", "--max-turns", "6"]
-    p = subprocess.Popen(cmd, cwd=cwd, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True)
+    from pathlib import Path
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "skills/meta/skill-eval/scripts"))
+    from claude_account import checked_claude
+    env = os.environ.copy()
+    cmd[:1] = checked_claude(env, cwd, targets=[skill])
+    p = subprocess.Popen(cmd, cwd=cwd, env=env, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True)
     loads, first_tool, err = [], None, None
     try:
         deadline = t0 + timeout
