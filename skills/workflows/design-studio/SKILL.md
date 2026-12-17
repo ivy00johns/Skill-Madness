@@ -1,7 +1,7 @@
 ---
 name: design-studio
 version: 1.3.0
-description: "Design or redesign a UI, mobile screen, dashboard or search flow while preserving visual direction."
+description: "Design or redesign a UI for mobile screens, dashboards or a search flow while preserving visual direction."
 requires_agent_teams: false
 requires_claude_code: false
 min_plan: starter

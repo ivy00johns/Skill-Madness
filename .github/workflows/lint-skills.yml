@@ -147,7 +147,7 @@ jobs:
       - name: Run offline model and orchestration regressions
         run: |
           python3 -m pip install --user --break-system-packages pytest
-          python3 -m pytest -q tests/model-eval tests/orchestrator
+          python3 -m pytest -q tests/model-eval tests/orchestrator tests/skill-eval
 
   # Skill supply-chain / injection scan (P2): deterministic, LLM-free gate over
   # the skills tree (secrets, prompt-injection, zero-width unicode, untrusted
