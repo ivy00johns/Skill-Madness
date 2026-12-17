@@ -2,6 +2,10 @@
 
 Common user requests → recommended skill. Use this as a fallback when SKILL.md's "rules of thumb" section doesn't cover the case. Two indexes: the phrase tables below key on what the user *says*; the decision index ("By unresolved decision") keys on which decision is actually *open* — use it when a shared term matches several plausible skills.
 
+These examples are selective. Resolve missing names from the current host catalog or
+`python3 scripts/explore.py KEYWORDS` in the toolkit checkout. Check availability before
+recommending an external plugin.
+
 ## By task type
 
 ### Building things
@@ -20,7 +24,9 @@ Common user requests → recommended skill. Use this as a fallback when SKILL.md
 
 | User says... | Use | Notes |
 |---|---|---|
-| "the UI sucks, redesign it" / "write me a design brief" | `ui-brief` | Produces the brief; hand off to a builder after |
+| "redesign this UI" | `design-studio` | Reuse the project direction and hand off to `frontend-agent` |
+| "build a Lantern site" | `lantern-design-profile` → `site-character-art` → `marketing-site-build` | Only for this design family |
+| "write me a design brief" | `ui-brief` | Produces the brief; hand off to a builder after |
 | "build a polished frontend page/component" | `frontend-agent` (compose `frontend-design:frontend-design` when installed) | Source guard bootstrap + shared shell first; native design plugin remains optional by availability |
 | "design / plan a UI but make it look like [reference]" | `ui-brief` | Captures the reference and constraints |
 | "comprehensive UI/UX review of the running app" | `ux-review` | Opens browser, takes screenshots, fixes |
@@ -114,7 +120,7 @@ Common user requests → recommended skill. Use this as a fallback when SKILL.md
 
 | User says... | Use |
 |---|---|
-| "did we already solve this / how did we do X last time" | `claude-mem:mem-search` |
+| "did we already solve this / how did we do X last time" | Check authorized indexes, project decisions and handoffs. Use `claude-mem:mem-search` only when available. |
 | "explore this codebase structurally" | `claude-mem:smart-explore` |
 | "build a knowledge brain from past observations" | `claude-mem:knowledge-agent` |
 | "timeline report of this project's history" | `claude-mem:timeline-report` |

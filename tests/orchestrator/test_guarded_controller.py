@@ -84,3 +84,27 @@ def test_unknown_liability_refused(tmp_path):
     command, state, _ = setup(tmp_path, cost_usd_per_dispatch=None)
     result = subprocess.run(command + [sys.executable, '-c', 'pass'], capture_output=True, text=True)
     assert result.returncode == 2 and not (state / 'receipt.json').exists()
+
+
+def test_cleanup_retries_transient_denial_and_records_persistent_error(tmp_path, monkeypatch):
+    import importlib.util
+    import signal
+    from unittest.mock import Mock
+
+    spec = importlib.util.spec_from_file_location("guarded", CLI)
+    guarded = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(guarded)
+    _, state, _ = setup(tmp_path, max_seconds=.05)
+    process = Mock(pid=999, poll=Mock(return_value=None))
+    kill = Mock(side_effect=[None, PermissionError(), ProcessLookupError()])
+    monkeypatch.setattr(guarded.os, "killpg", kill)
+    guarded.terminate(process)
+    assert kill.call_count == 3 and kill.call_args.args == (999, signal.SIGKILL)
+
+    monkeypatch.setattr(guarded.subprocess, "Popen", Mock(return_value=process))
+    kill.side_effect = PermissionError("permanent denial")
+    receipt = guarded.run_guarded(["test"], json.loads((tmp_path / "budget.json").read_text()),
+                                  json.loads((tmp_path / "frozen.json").read_text()), state)
+    assert receipt["status"] == "blocked" and "cleanup failed" in receipt["error"]
+    assert json.loads((state / "receipt.json").read_text()) == receipt
+    assert not (state / "controller.lock").exists()

@@ -1,12 +1,7 @@
 ---
 name: nightly-docs-and-changelog
-version: 1.0.2
-description: >-
-  A nightly cloud routine that keeps an existing repo's docs and CHANGELOG.md in
-  step with the code: diff since the last run, fix docs for what changed, log
-  user-relevant changes, open one PR for review, never merge. Survives
-  laptop-off. Use when docs keep drifting or the changelog is stale. Trigger on
-  "keep the docs current", "nightly docs sweep", "update the changelog nightly".
+version: 1.0.3
+description: "Update docs and changelogs for an existing repo on a nightly schedule."
 requires_claude_code: true
 min_plan: starter
 disable-model-invocation: true

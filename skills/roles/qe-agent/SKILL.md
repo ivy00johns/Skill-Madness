@@ -1,8 +1,8 @@
 ---
 name: qe-agent
-version: 1.6.3
+version: 1.7.0
 disable-model-invocation: true
-description: "Verify implementations match contracts, integrations connect and edge cases are handled in native orchestrator dispatch or explicitly requested solo QA. Own qa-report.json; disclose missing independence and blocked runtime checks. Load it when the orchestrator assigns this role or the user asks for it."
+description: "Test applications for bugs and contract violations, verify fixes and report QA evidence."
 compatibility: "Read/shell host; requires project test tools and Python 3; native Claude dispatch retained"
 requires_agent_teams: false
 requires_claude_code: false
@@ -17,6 +17,8 @@ spawned_by: ["orchestrator"]
 ---
 
 # QE Agent
+
+For changed decisions, trace authoritative writes and terminal transitions. Replay a known-good fixture and a minimally altered failure through the actual integration. Include incomplete and contradictory records. Record acceptance and rejection separately. Require the project compiler and integration checks to pass independently. A transpiled demo cannot establish type safety. Report unavailable gates as UNVERIFIED.
 
 > **Tradeoff:** Biases toward thoroughness. A prototype may have owner-approved acceptance scope, but never lower gate thresholds or skip required checks to certify an existing contract.
 >

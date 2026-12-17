@@ -1,13 +1,7 @@
 ---
 name: use-pxpipe
-version: 1.0.2
-description: >-
-  Put pxpipe in front of Claude Code: a local proxy that renders re-sent bulk
-  context as dense images, cutting long-session input tokens to roughly a half
-  or a third. Opt-in and reversible behind an env toggle, with checks that
-  compression fired and the cache stayed warm. Trigger on "use pxpipe", "token
-  saver proxy", "cut session input tokens", "my Claude Code sessions are
-  expensive".
+version: 1.0.3
+description: "Configure pxpipe for opt-in image compression of repeated Claude Code context."
 compatibility: "Claude Code; requires Bash + Node/npx (proxy runs via npx pxpipe-proxy)"
 requires_agent_teams: false
 requires_claude_code: true

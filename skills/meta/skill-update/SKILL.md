@@ -1,12 +1,7 @@
 ---
 name: skill-update
-version: 1.2.2
-description: >-
-  Apply changes to an existing skill: read a skill-review report or inline
-  findings, draft edits with a recommended answer each, walk and apply them,
-  then re-run lint. Use right after skill-review to ship its recommendations.
-  Trigger on "apply the review", "update this skill", "fix the skill", "edit
-  this skill's description".
+version: 1.2.3
+description: "Update an existing skill when applying review findings or revising instructions."
 requires_agent_teams: false
 requires_claude_code: false
 min_plan: starter

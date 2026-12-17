@@ -1,14 +1,8 @@
 ---
 name: class-extraction-guard
-version: 1.1.2
+version: 1.1.3
 composes_with: ["orchestrator", "frontend-agent", "design-token-guard", "render-sanity", "code-review-agent", "sync-skills"]
-description: >-
-  Source-level gate for utility-class soup: the same long run of utility classes
-  copy-pasted across files instead of extracted into a named class or component.
-  Use when frontend work touches class markup, before calling UI work done, or
-  as a wave gate. Sibling of design-token-guard (that checks which values; this
-  checks how they're organized). Trigger on "utility soup", "repeated tailwind
-  classes".
+description: "Check markup for repeated utility-class lists that belong in a shared class or component."
 compatibility: Read/edit/shell host; requires Python 3.9+ (stdlib only) to run scripts/check_class_extraction.py
 allowed-tools: ["Bash", "Read", "Write", "Edit", "Glob", "Grep"]
 ---

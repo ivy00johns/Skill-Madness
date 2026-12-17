@@ -1,19 +1,7 @@
 ---
 name: git-clean-worktrees
-version: 1.1.0
-description: >
-  Clean up stale git worktrees whose work is already on the main branch.
-  Worktrees accumulate after branches are merged — they sit around with
-  "modified" files that look like uncommitted work but are actually already
-  on main. This causes confusion ("did I forget to merge this?") and
-  clutters git status. Use this skill whenever the user mentions stale
-  worktrees, worktree cleanup, leftover worktrees, "clean up workspaces",
-  or when you notice orphaned worktrees during other git operations.
-  Also trigger on: "worktrees keep getting left behind", "is this merged",
-  "clean up worktrees", "remove old worktrees", "worktree confusion",
-  or any mention of phantom modified files in worktree directories.
-  Trigger proactively when `git worktree list` shows entries beyond the
-  main worktree, especially before or after branch cleanup operations.
+version: 1.1.1
+description: "Clean stale worktrees for legacy requests. Use git-post-merge-cleanup for new work."
 requires_agent_teams: false
 requires_claude_code: false
 min_plan: starter
@@ -108,7 +96,7 @@ Flag it for the user's attention — don't remove it.
 
 Show a clear summary:
 
-```
+```text
 Worktree cleanup scan complete.
 
 Safe to remove (work already on main):
@@ -193,6 +181,7 @@ locations.
 ## Integration
 
 **Pairs with:**
+
 - **git-branch-cleanup** — run after this skill to clean remaining branches
 - **using-git-worktrees** — creates the worktrees this skill cleans up
 - **finishing-a-development-branch** — handles cleanup during active work; this skill handles the "forgot to clean up" case

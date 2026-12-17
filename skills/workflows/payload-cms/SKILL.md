@@ -1,13 +1,7 @@
 ---
 name: payload-cms
-version: 1.0.1
-description: >-
-  Build, extend, deploy and debug sites on Payload CMS: collections, blocks,
-  live preview, drafts, plugins, Postgres or Mongo, Vercel, migrations, and
-  rebuilding an existing site onto Payload. Use when the user mentions Payload,
-  payload.config.ts, @payloadcms packages, or a headless CMS for their site.
-  Complements Payload's own skill with the website workflow and verified
-  pitfalls.
+version: 1.0.2
+description: "Build or debug Payload CMS sites when working with collections, hooks or deployment."
 compatibility: "Any coding agent host; needs shell, file access and web access. Browser checks use Playwright."
 composes_with: ["playwright", "website-walkthrough-video", "design-token-guard", "class-extraction-guard", "render-sanity", "orchestrator", "ui-brief"]
 ---

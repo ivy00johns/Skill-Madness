@@ -383,3 +383,49 @@ PY
   [ "$status" -eq 1 ]
   echo "$output" | grep -q 'status is FAIL'
 }
+
+@test "validate: PASS cannot override a failure or skip in any required suite" {
+  for suite in unit integration e2e contract security_scan; do
+    for result in fail skip; do
+      python3 - "$PASS_FIXTURE" "$suite" "$result" > "$WORKDIR/report.json" <<'PY'
+import json, sys
+d = json.load(open(sys.argv[1]))
+d["test_results"][sys.argv[2]][sys.argv[3]] = 1
+json.dump(d, sys.stdout)
+PY
+      run python3 "$VALIDATOR" "$WORKDIR/report.json"
+      [ "$status" -eq 1 ]
+      [[ "$output" == *"$suite:"* ]]
+    done
+  done
+}
+
+@test "validate: no tests across declared suites cannot pass even with an extra suite" {
+  python3 - "$PASS_FIXTURE" > "$WORKDIR/report.json" <<'PY'
+import json, sys
+d = json.load(open(sys.argv[1]))
+for suite in d["test_results"].values():
+    suite["pass"] = 0
+d["test_results"]["other"] = {"pass": 1}
+json.dump(d, sys.stdout)
+PY
+  run python3 "$VALIDATOR" "$WORKDIR/report.json"
+  [ "$status" -eq 1 ]
+  [[ "$output" == *"no tests passed"* ]]
+}
+
+@test "validate: unknown blocker severity is malformed" {
+  sed 's/"CRITICAL"/"critical"/' "$FIX/fail-critical-blocker.json" > "$WORKDIR/report.json"
+  run python3 "$VALIDATOR" "$WORKDIR/report.json"
+  [ "$status" -eq 2 ]
+  [[ "$output" == *"severity"* ]]
+}
+
+@test "qa-gate.sh: strict binding cannot certify PARTIAL even with proceed=true" {
+  bound_fixture
+  sed 's/"PASS"/"PARTIAL"/' "$ATS_QA_REPORT" > "$WORKDIR/revised.json"
+  mv "$WORKDIR/revised.json" "$ATS_QA_REPORT"
+  run env ATS_HOOK_PROFILE=strict bash "$GATE"
+  assert_block_json
+  [[ "$output" == *"status is PARTIAL"* ]]
+}

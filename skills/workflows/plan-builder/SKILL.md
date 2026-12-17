@@ -1,12 +1,7 @@
 ---
 name: plan-builder
-version: 1.5.0
-description: >-
-  Turn research docs, PRDs and conversational goals into structured project
-  plans the orchestrator can execute. Use when there's source material plus a
-  build request, or when orchestrator would be next but no plan exists. Produces
-  the plan; orchestrator consumes it. Trigger on "make a plan", "plan this out",
-  or files @-mentioned with a build ask.
+version: 1.5.1
+description: "Plan implementation from a PRD, research or a goal for a structured build."
 requires_agent_teams: false
 requires_claude_code: false
 min_plan: starter

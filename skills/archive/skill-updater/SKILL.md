@@ -1,8 +1,7 @@
 ---
 name: skill-updater
-version: 1.1.0
-description: |
-  Execute skill improvement plans by making edits to SKILL.md files and references, validating changes, and optionally syncing to global skill locations. Use this skill when implementing planned skill changes, applying fixes from a review, executing an improvement plan, batch-editing skills, or when someone says "apply the plan", "fix the skills", "implement the changes", "update the skills", "execute the improvement plan", or "make those edits". Also trigger after skill-improvement-plan produces output and the user wants to proceed.
+version: 1.1.1
+description: "Apply legacy skill improvement plans when requested. Use skill-update for current changes."
 requires_agent_teams: false
 requires_claude_code: true
 min_plan: starter
@@ -35,6 +34,7 @@ Execute skill improvement plans by making specific edits to skill files, validat
 ### Step 1: Parse the Plan
 
 Read the improvement plan. Extract the ordered list of changes with:
+
 - Target skill and file path
 - What to change
 - The specific edit (old text → new text, new content, file to create/delete)
@@ -56,22 +56,27 @@ If anything doesn't match expectations (file content changed since the review, f
 Execute changes in priority order (P0 first, then P1, etc.):
 
 **For frontmatter edits:**
+
 - Use Edit tool to modify specific frontmatter fields
 - Preserve YAML formatting and field order
 
 **For description rewrites:**
+
 - Replace the entire description field with the new text from the plan
 - Verify the new description follows the patterns (action verb, trigger contexts)
 
 **For content restructuring:**
+
 - If moving content to a new reference file: create the reference file first, then edit the body to add the pointer and remove the moved content
 - If merging sections: read both sources, combine, write the merged version
 
 **For new files:**
+
 - Create reference files, checklists, or templates as specified
 - Ensure they're linked from the parent SKILL.md
 
 **For deletions:**
+
 - Remove orphan files or duplicate content
 - Update any links that pointed to removed content
 
@@ -130,12 +135,14 @@ If they decline, remind them:
 ## Error Handling
 
 If an edit fails:
+
 1. Report what failed and why
 2. Skip to the next change (don't block the whole batch)
 3. Collect all failures and present them at the end
 4. Suggest whether to retry, manually fix, or skip
 
 If validation fails after edits:
+
 1. Report the specific validation failures
 2. Suggest fixes
 3. Ask the user whether to fix now or leave for later

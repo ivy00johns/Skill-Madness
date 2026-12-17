@@ -1,12 +1,7 @@
 ---
 name: diagnose-loop
-version: 1.2.1
-description: >-
-  Disciplined bug diagnosis whose core is building a fast, deterministic
-  pass/fail reproduction first; the later phases run on that signal. Use for
-  hard bugs, flaky tests or performance regressions. Trigger on "diagnose this",
-  "debug this", "why is this broken", "it sometimes fails", "this test is
-  flaky", "I can't reproduce it".
+version: 1.4.0
+description: "Debug failures when verification rejects valid evidence, accepts incomplete results or fails intermittently."
 requires_agent_teams: false
 requires_claude_code: false
 min_plan: starter
@@ -21,9 +16,21 @@ spawned_by: []
 
 # Diagnose Loop
 
-> **Tradeoff caveat.** This skill biases toward thoroughness over speed. For trivial bugs with obvious causes (typos, off-by-one, a missing import the stack trace already points at), skip phases and just fix it. For everything else — flaky tests, performance regressions, "it works on my machine," intermittent failures, anything you've stared at for more than 15 minutes — the discipline is the point. Adapted from mattpocock's `diagnose` pattern.
+For an obvious local defect, use the smallest check that exposes it. For incorrect decisions or intermittent failures, build a fast reproducer.
 
-> **diagnose-loop vs systematic-debugging.** The plugin skill `superpowers:systematic-debugging` is the general "form a hypothesis before you touch a fix" discipline for any bug or unexpected behavior. Reach for `diagnose-loop` (this skill) specifically when the payoff is in *building a fast, deterministic, binary feedback loop first* — flaky tests, performance regressions, hard-to-reproduce or intermittent failures. For a straightforward bug where you just need disciplined hypothesizing, `superpowers:systematic-debugging` is the lighter fit.
+1. Trace each decisive field from the code that writes it to the consumer. Check when it is set, cleared or overwritten, including cancellation and partial writes. Cite the producer. If unavailable, ask for the missing source or record the uncertainty. Never guess a status from a label.
+2. Replay a known-good real fixture through the public entry point. Change one fact to reproduce the failure. Test missing and contradictory evidence, including stale successful data after an unsuccessful transition. A fix that rejects every input fails the control.
+3. Run the project compiler and a focused integration check with the patch in its real module. Verify the consumer receives the intended result. Record commands and results. If tools or fixtures are missing, mark the affected check unverified.
+
+If these checks settle the issue, stop. Otherwise expand the loop below around the first unexplained result.
+
+## Evidence checks
+
+For a claimed repair, derive the required assertions from the original evidence. Check each original name is an own key with a literal passing value in the new evidence. Checking only the surviving values lets a removed assertion masquerade as a fix. Respect the contract for additional checks.
+
+Prove the guard works. Start from an accepted real pair, remove one previously failing assertion while leaving other passes intact and require rejection. Repeat for an original passing assertion. Exercise the public consumer too. Keep these tests in the project when authorized.
+
+When reconciling several records, check whether local choices can strand a valid match. Compare small overlapping cases against an independent exhaustive oracle, including ties and input permutations. Check scale separately.
 
 ## Phase 1 — Build a feedback loop (THE SKILL)
 

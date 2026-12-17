@@ -99,19 +99,83 @@ EOF
   [[ "$output" == *"--max-cost-usd"* ]]
 }
 
-@test "lint --all finds only skills with plugin-eval cases" {
+@test "lint --all checks JSON sources and separately requires runnable coverage in CI" {
   ROOT="$BATS_TEST_TMPDIR/root"; mkdir -p "$ROOT"
+  run python3 "$SE" lint --all "$ROOT"
+  [ "$status" -eq 1 ]
   mv "$SK" "$ROOT/"
-  mkdir -p "$ROOT/other/evals"
-  printf -- '---\nname: other\nversion: 0.1.0\ndescription: Other.\n---\n' > "$ROOT/other/SKILL.md"
-  echo '{"evals": []}' > "$ROOT/other/evals/evals.json"
+  SK="$ROOT/demo-skill"
   run python3 "$SE" lint --all "$ROOT"
   [ "$status" -eq 0 ]
-  [[ "$output" == *"0 skill(s)"* ]]
-  python3 "$SE" convert "$ROOT/demo-skill" --negative "what time is it in Tokyo"
-  rm -rf "$ROOT"/demo-skill/evals/02-*
-  run python3 "$SE" lint --all "$ROOT"
+  [[ "$output" == *"1 source suite(s), 0 plugin-eval suite(s)"* ]]
+  run python3 "$SE" lint --all "$ROOT" --require-plugin
+  [ "$status" -eq 1 ]
+  python3 "$SE" convert "$SK" --negative "what time is it in Tokyo"
+  rm -rf "$SK"/evals/02-*
+  run python3 "$SE" lint --all "$ROOT" --require-plugin
   [ "$status" -eq 0 ]
-  [[ "$output" == *"1 skill(s)"* ]]
-  [[ "$output" != *"other:"* ]]
+  [[ "$output" == *"1 source suite(s), 1 plugin-eval suite(s)"* ]]
+  echo '{"evals": []}' > "$SK/evals/evals.json"
+  run python3 "$SE" lint --all "$ROOT"
+  [ "$status" -eq 1 ]
+  [[ "$output" == *"non-empty evals array"* ]]
+}
+
+@test "source negatives keep the outcome rubric and must-not-fire polarity" {
+  cat > "$SK/evals/evals.json" <<'EOF'
+{"evals":[
+  {"id":1,"prompt":"draw the pipeline","expected_output":"diagram"},
+  {"id":2,"name":"near-miss-qa","prompt":"test the QA runner","should_trigger":false,"expected_output":"local instance only"}
+]}
+EOF
+  python3 "$SE" convert "$SK"
+  NEG="$SK/evals/02-near-miss-qa/graders"
+  [ ! -e "$NEG/fires.md" ]
+  grep -q '^max: 0' "$NEG/not-fired.md"
+  grep -q 'local instance only' "$NEG/outcome.md"
+  run python3 "$SE" lint "$SK"
+  [ "$status" -eq 0 ]
+  sed -i.bak 's/input_match: demo-skill/input_match: other/' "$NEG/not-fired.md"
+  run python3 "$SE" lint "$SK"
+  [ "$status" -eq 1 ]
+}
+
+@test "invalid source rows fail before conversion writes any case" {
+  for bad in '{"prompt":"test","name":"near-miss-qa","expected_output":"local"}' \
+             '{"prompt":"test","should_trigger":"false"}' \
+             '{"prompt":"test","expected_output":"local","files":["evals/files/missing"]}' \
+             '{"prompt":"test","expected_output":"local","files":["../"]}' \
+             '{"prompt":"test","assertions":[{}]}' \
+             '{"prompt":"","expected_output":"local"}'; do
+    printf '{"evals":[{"prompt":"ok","expected_output":"ok"},%s]}\n' "$bad" > "$SK/evals/evals.json"
+    run python3 "$SE" convert "$SK"
+    [ "$status" -eq 1 ]
+    [ ! -d "$SK/evals/00-ok" ]
+    run python3 "$SE" lint --all "$SK"
+    [ "$status" -eq 1 ]
+  done
+}
+
+@test "repository QA near-miss stays local in both source and plugin suites" {
+  run python3 - "$REPO_ROOT/skills/workflows/andon/evals" <<'PY'
+import json, pathlib, sys
+root = pathlib.Path(sys.argv[1])
+case = next(row for row in json.loads((root / "evals.json").read_text())["evals"]
+            if row.get("name") == "near-miss-disposable-qa")
+assert case["should_trigger"] is False
+native = root / "06-near-miss-disposable-qa"
+assert case["prompt"] in (native / "prompt.md").read_text()
+assert (native / "graders/not-fired.md").exists()
+assert "live board" in (native / "graders/outcome.md").read_text()
+PY
+  [ "$status" -eq 0 ]
+}
+
+@test "lint catches existing case whose polarity changed after conversion" {
+  echo '{"evals":[{"id":1,"prompt":"demo","expected_output":"demo"}]}' > "$SK/evals/evals.json"
+  python3 "$SE" convert "$SK" --negative "unrelated topic"
+  echo '{"evals":[{"id":1,"prompt":"demo","should_trigger":false}]}' > "$SK/evals/evals.json"
+  run python3 "$SE" lint "$SK"
+  [ "$status" -eq 1 ]
+  [[ "$output" == *"contradicts source"* ]]
 }

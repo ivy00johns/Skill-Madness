@@ -1,12 +1,7 @@
 ---
 name: claude-design-brief
-version: 1.4.4
-description: >-
-  Write paste-ready prompts for Claude Design (the claude.ai design canvas, not
-  Claude Code) committed enough to skip its Q&A and start drawing. Use for hi-fi
-  mockups, interactive prototypes, or safe/bold/experimental directions on the
-  canvas. For Claude Code production builds use ui-brief. Trigger on "claude
-  design prompt", "design canvas prompt", "claude design keeps asking".
+version: 1.4.5
+description: "Draft a design brief for Claude Design from product needs and visual references."
 requires_agent_teams: false
 requires_claude_code: false
 min_plan: starter

@@ -1,11 +1,7 @@
 ---
 name: git-pr-feedback
-version: 1.4.1
-description: >-
-  Fetch, triage and address PR review comments from Copilot and human reviewers.
-  Use when asked to check or respond to PR feedback, or when returning to a PR
-  with accumulated comments. Trigger on "check PR comments", "address PR
-  feedback", "fix review comments", "what did copilot say".
+version: 1.4.2
+description: "Review and address feedback when a PR has unresolved comments or requested changes."
 requires_agent_teams: false
 requires_claude_code: false
 min_plan: starter

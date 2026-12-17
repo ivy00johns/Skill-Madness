@@ -1,0 +1,29 @@
+{
+  "site": "beacon",
+  "entries": [
+    {
+      "scene": "hero",
+      "section": "hero",
+      "status": "promoted",
+      "background": "black",
+      "alt": "Pip the moth carries a light.",
+      "outputs": {
+        "webp": "public/art/hero.webp",
+        "width": 1200,
+        "height": 900
+      }
+    },
+    {
+      "scene": "closing",
+      "section": "closing",
+      "status": "promoted",
+      "background": "black",
+      "alt": "Pip the moth lands beside the light.",
+      "outputs": {
+        "webp": "public/art/closing.webp",
+        "width": 1200,
+        "height": 900
+      }
+    }
+  ]
+}

@@ -1,12 +1,7 @@
 ---
 name: contract-conformance-loop
-version: 1.0.1
-description: >-
-  Build until every criterion of an authored contract holds: the builder works
-  one failing criterion at a time and a fresh-context evaluator
-  (contract-auditor, no write tools, default-FAIL) grades all of them. Use when
-  a contract or acceptance-criteria spec exists. Trigger on "build until the
-  contract passes", "drive this to spec", "build-until-spec".
+version: 1.0.2
+description: "Verify and repair implementations until all checks for a frozen contract pass."
 requires_claude_code: true
 min_plan: starter
 disable-model-invocation: true

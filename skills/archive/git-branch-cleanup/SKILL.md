@@ -1,18 +1,7 @@
 ---
 name: git-branch-cleanup
-version: 1.2.0
-description: >
-  Clean up stale and merged git branches — both local and remote. Prunes
-  tracking refs, identifies merged branches safe to delete, flags orphaned
-  branches whose remote is gone, and presents a clear summary before acting.
-  Use this skill whenever the user mentions cleaning up branches, pruning
-  stale branches, deleting old branches, or tidying their git state.
-  Trigger on: "clean up branches", "delete merged branches", "prune branches",
-  "stale branches", "branch cleanup", "tidy branches", "remove old branches",
-  "git branch cleanup", "branches to delete", "what branches can I delete",
-  or any request about removing branches that have already been merged.
-  Also trigger when the user says things like "I have too many branches",
-  "clean up my git", or "lots of things merged".
+version: 1.2.1
+description: "Clean merged branches for legacy cleanup requests. Use git-post-merge-cleanup for new work."
 requires_agent_teams: false
 requires_claude_code: false
 min_plan: starter
@@ -163,4 +152,4 @@ Never delete these, even if they appear in a merged list:
   suggest the user delete the branch via the GitHub UI or check permissions.
 - **Large number of branches** — if there are more than ~20 branches in
   any category, list them all but consider grouping by prefix
-  (e.g., "12 feature/* branches, 5 chore/* branches").
+  (e.g., "12 feature/*branches, 5 chore/* branches").

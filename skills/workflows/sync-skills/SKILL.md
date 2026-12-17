@@ -1,11 +1,7 @@
 ---
 name: sync-skills
-version: 2.2.2
-description: >-
-  Sync approved Skill-Madness skills into Claude Code and Cursor with links or
-  resource-complete copies, honoring category or skill subsets and never
-  touching unrelated skills without backed-up approval. Trigger on "sync
-  skills", "link skills", "skill status", "unlink skills".
+version: 2.2.3
+description: "Sync approved skills into Claude Code and Cursor when local installs need updates."
 requires_agent_teams: false
 requires_claude_code: true
 min_plan: starter

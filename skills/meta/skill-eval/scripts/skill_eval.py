@@ -33,6 +33,7 @@ the --max-cost-usd cap (partial results kept).
 import argparse
 import glob
 import json
+from pathlib import Path
 import os
 import re
 import shutil
@@ -165,6 +166,63 @@ def write_case(root, slug, prompt, graders):
     return case
 
 
+def read_source(src, name):
+    """Validate authoring inputs independently of generated plugin cases."""
+    src = Path(src)
+    data = json.loads(src.read_text(encoding="utf-8"))
+    if not isinstance(data, dict) or data.get("skill_name", name) != name:
+        raise ValueError(f"expected an object for skill {name}")
+    rows = data.get("evals")
+    if not isinstance(rows, list) or not rows:
+        raise ValueError("expected a non-empty evals array")
+    ids = set()
+    fixtures = src.parent.parent.resolve()
+    for index, row in enumerate(rows):
+        label = f"evals[{index}]"
+        if not isinstance(row, dict):
+            raise ValueError(f"{label}: expected an object")
+        ident = row.get("id", index)
+        if type(ident) is not int or ident < 0 or ident in ids:
+            raise ValueError(f"{label}: expected a unique nonnegative integer id")
+        ids.add(ident)
+        for key in ("prompt", "name", "expected_output"):
+            if key == "prompt" or key in row:
+                if not isinstance(row.get(key), str) or not row[key].strip():
+                    raise ValueError(f"{label}: expected nonempty {key}")
+        trigger = row.get("should_trigger", True)
+        if not isinstance(trigger, bool):
+            raise ValueError(f"{label}: should_trigger must be a boolean")
+        if row.get("name", "").startswith("near-miss") and trigger:
+            raise ValueError(f"{label}: near-miss cases require should_trigger: false")
+        claims = row.get("assertions") or row.get("expectations") or []
+        if not isinstance(claims, list):
+            raise ValueError(f"{label}: expected an array of outcome checks")
+        for claim in claims:
+            value = claim.get("text") if isinstance(claim, dict) else claim
+            if not isinstance(value, str) or not value.strip():
+                raise ValueError(f"{label}: invalid outcome check")
+        if trigger and not claims and not row.get("expected_output"):
+            raise ValueError(f"{label}: missing expected_output or assertions")
+        files = row.get("files", [])
+        if not isinstance(files, list):
+            raise ValueError(f"{label}: expected a files array")
+        for item in files:
+            if not isinstance(item, str) or not item.strip() or Path(item).is_absolute():
+                raise ValueError(f"{label}: expected skill-relative fixture paths")
+            path = (fixtures / item).resolve()
+            if fixtures not in path.parents or not path.exists():
+                raise ValueError(f"{label}: missing or out-of-tree fixture {item}")
+            if item.endswith("/") and not path.is_dir():
+                raise ValueError(f"{label}: expected fixture directory {item}")
+            if path.is_dir() and not any(path.iterdir()):
+                raise ValueError(f"{label}: empty fixture directory {item}")
+    return rows
+
+
+def source_slug(index, row):
+    return f"{row.get('id', index):02d}-{slugify(row.get('name') or row['prompt'])}"
+
+
 def cmd_convert(args):
     skill_dir = args.skill
     name = skill_name(skill_dir)
@@ -172,22 +230,21 @@ def cmd_convert(args):
     src = os.path.join(root, "evals.json")
     evals = []
     if os.path.isfile(src):
-        evals = json.load(open(src, encoding="utf-8")).get("evals", [])
+        try:
+            evals = read_source(src, name)
+        except (ValueError, OSError) as exc:
+            die(f"{src}: {exc}", 1)
     elif not args.negative:
         die(f"{src} not found and no --negative given; nothing to convert")
     made, skipped, notes = [], [], []
     for i, ev in enumerate(evals):
         prompt = (ev.get("prompt") or "").strip()
-        if not prompt:
-            notes.append(f"eval {ev.get('id', i)}: empty prompt, skipped")
-            continue
-        slug = f"{int(ev.get('id', i)):02d}-{slugify(ev.get('name') or prompt)}"
-        graders = {"fires": fires_grader(name)}
+        slug = source_slug(i, ev)
+        graders = ({"fires": fires_grader(name)} if ev.get("should_trigger", True)
+                   else {"not-fired": not_fired_grader(name)})
         outcome = outcome_grader(ev)
         if outcome:
             graders["outcome"] = outcome
-        else:
-            notes.append(f"{slug}: no assertions or expected_output — add an outcome grader")
         if ev.get("files"):
             notes.append(f"{slug}: input files {ev['files']} not copied — cases run in a sandbox cwd; "
                          "inline the content or add a case.yaml scaffold")
@@ -226,7 +283,7 @@ def lint_case(case, name):
         if not body.strip() or INIT_TODO in body:
             errs.append("prompt body is empty or still the blank init template")
         runs = fm.get("runs", DEFAULT_RUNS)
-        if isinstance(runs, int) and runs < MIN_RUNS:
+        if type(runs) is not int or runs < MIN_RUNS:
             errs.append(f"runs: {runs} — the runner's floor is {MIN_RUNS} (override with --runs for a pilot instead)")
         for key in ("timeout_seconds", "allowed_tools"):
             if key not in fm:
@@ -249,6 +306,8 @@ def lint_case(case, name):
         if gtype == "tool_used" and gfm.get("tool") == "Skill":
             if gfm.get("max") == 0:
                 negative = True
+                if gfm.get("input_match") != name:
+                    errs.append(f"{gname}: must-not-fire grader must target {name}")
                 if gfm.get("min", 1) != 0 or gfm.get("arm") != "both":
                     errs.append(f"{gname}: a must-not-fire check needs min: 0, max: 0 AND arm: both")
                 else:
@@ -265,28 +324,48 @@ def lint_case(case, name):
 
 
 def suites_under(root):
-    """Skill dirs under root that have plugin-eval cases (evals.json-only skills are skipped)."""
-    return sorted(os.path.dirname(p) for p in glob.glob(os.path.join(root, "**", "SKILL.md"), recursive=True)
-                  if "-workspace" not in p and case_dirs(os.path.dirname(p)))
+    """Find both authoring and runnable suites, including unconverted sources."""
+    for path in sorted(Path(root).rglob("SKILL.md")):
+        if "-workspace" in str(path) or "archive" in path.relative_to(root).parts:
+            continue
+        if (path.parent / "evals/evals.json").is_file() or case_dirs(path.parent):
+            yield path.parent
 
 
 def cmd_lint(args):
     failed = False
-    skills = args.skills
-    if getattr(args, "all", None):
-        skills = suites_under(args.all)
-        print(f"{len(skills)} skill(s) with plugin-eval cases under {args.all}")
+    root = getattr(args, "all", None)
+    skills = list(suites_under(root)) if root else args.skills
+    sources = runnable = 0
     for skill_dir in skills:
         name = skill_name(skill_dir)
         cases = case_dirs(skill_dir)
+        src = Path(skill_dir) / "evals/evals.json"
+        polarity = {}
+        if src.is_file():
+            sources += 1
+            try:
+                rows = read_source(src, name)
+                polarity = {source_slug(i, row): row.get("should_trigger", True)
+                            for i, row in enumerate(rows)}
+                negatives = sum(value is False for value in polarity.values())
+                print(f"{name}: {len(rows)} source case(s), {negatives} must-not-fire")
+            except (ValueError, OSError) as exc:
+                print(f"  ERROR {src}: {exc}")
+                failed = True
+            if root and not cases:
+                continue
         print(f"{name}: {len(cases)} case(s)")
         if not cases:
             print("  ERROR no cases under evals/ — run convert first")
             failed = True
             continue
+        runnable += 1
         negatives, paid_total, runs_total = 0, 0, 0
         for case in cases:
             errs, warns, paid, negative = lint_case(case, name)
+            if polarity.get(os.path.basename(case)) == negative:
+                errs.append("grader contradicts source should_trigger; update the existing case")
             fm, _ = parse_md(os.path.join(case, "prompt.md")) if os.path.isfile(os.path.join(case, "prompt.md")) else ({}, "")
             runs_total += fm.get("runs", DEFAULT_RUNS) if isinstance(fm.get("runs", DEFAULT_RUNS), int) else DEFAULT_RUNS
             negatives += negative
@@ -297,11 +376,19 @@ def cmd_lint(args):
             for w in warns:
                 print(f"  warn  {tag}: {w}")
             failed |= bool(errs)
+        if negatives == len(cases):
+            print("  ERROR no positive outcome case")
+            failed = True
         if not negatives:
             print(f"  ERROR no must-not-fire case — add one with: convert {skill_dir} --negative \"<near-miss prompt>\"")
             failed = True
         print(f"  full suite = {runs_total} runs x 2 arms = {runs_total * 2} Claude sessions; "
               f"{paid_total} paid judge grader(s). Pilot with: skill_eval.py run {skill_dir} --runs 1 --case <one> --max-cost-usd 0.25")
+    if root:
+        print(f"{sources} source suite(s), {runnable} plugin-eval suite(s) under {root}")
+        if not skills or (args.require_plugin and not runnable):
+            print("  ERROR no matching eval suites discovered")
+            failed = True
     return 1 if failed else 0
 
 
@@ -316,7 +403,7 @@ def cmd_run(args):
     if args.max_cost_usd <= 0:
         die("--max-cost-usd must be > 0")
     lint_rc = cmd_lint(argparse.Namespace(skills=[args.skill]))
-    if lint_rc and not args.case:
+    if lint_rc:
         die("lint failed — fix the suite before paying for a run", 1)
     estimate = last_cost_per_run(args.skill)
     if estimate:
@@ -406,7 +493,8 @@ def main():
     c.add_argument("--negative", action="append", help="a near-miss prompt the skill must NOT fire on")
     l = sub.add_parser("lint", help="check suites, count cost (free)")
     l.add_argument("skills", nargs="*")
-    l.add_argument("--all", metavar="ROOT", help="lint every skill under ROOT that has plugin-eval cases (CI)")
+    l.add_argument("--all", metavar="ROOT", help="lint JSON sources and plugin-eval cases under ROOT")
+    l.add_argument("--require-plugin", action="store_true", help="fail --all without runnable cases")
     r = sub.add_parser("run", help="claude plugin eval with a required cost cap (paid)")
     r.add_argument("skill")
     r.add_argument("--max-cost-usd", type=float, required=True)

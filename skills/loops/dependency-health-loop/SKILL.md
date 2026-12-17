@@ -1,12 +1,7 @@
 ---
 name: dependency-health-loop
-version: 1.0.1
-description: >-
-  Keep dependencies healthy on a schedule: audit for vulnerabilities and stale
-  pins, apply one safe update per pass, prove it with the full gate, and open or
-  update a PR. HITL on every major bump; never auto-merges. Use to have deps
-  watched during a sprint. Trigger on "audit my dependencies", "keep deps up to
-  date", "watch for CVEs", "update dependencies safely".
+version: 1.0.2
+description: "Audit dependencies for vulnerabilities and stale versions on a schedule."
 requires_claude_code: true
 min_plan: starter
 disable-model-invocation: true
@@ -168,7 +163,7 @@ dependency tree and advisory feed to *change* on a cadence — so the primitive 
 cadence), **not** `/goal` (which pushes to a finish line). The daily-driver
 recipe:
 
-```
+```text
 /loop 30m /dependency-health-loop
 ```
 

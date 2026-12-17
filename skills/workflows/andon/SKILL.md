@@ -1,8 +1,7 @@
 ---
 name: andon
-version: 0.5.0
-description: |
-  Put a Skill-Madness plan on a live Andon board as cards naming each run's skills, act on Needs you items the CLI can't, bundle skills as a harness, keep a self-hosted Andon current, and refresh this skill when Andon changes; defers to use-andon for the CLI. Use on "/andon", "put this plan on andon", "make a madness harness", "redeploy the NAS", "rebuild the app", "is #722 live".
+version: 0.6.1
+description: "Manage Andon cards and operations when asked to use the board. Exclude app testing."
 compatibility: "Any host with a shell and python3; the andon CLI on an enrolled machine, a capture token, or a connect token for the board's API"
 requires_agent_teams: false
 requires_claude_code: false
@@ -25,6 +24,13 @@ notes. The person is pulled in through **Needs you**.
 
 This skill works _with_ a live Andon, from any repo and any harness. It does not change Andon's code; inside the
 Andon repository, its own `andon-dev` and `andon-qe` skills cover that.
+
+## Is Andon the target?
+
+When someone asks to point a test runner at Andon, treat Andon as the application under test.
+Use a disposable instance, synthetic accounts and task-specific checks. Keep live boards untouched.
+A request to track a test plan on the board is a separate action. When both readings fit, clarify
+before writing to the board. A successful card creation cannot establish that a journey ran.
 
 ## The CLI is `use-andon`'s job
 

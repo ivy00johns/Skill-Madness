@@ -128,7 +128,7 @@ they earn their keep. This table maps "build situation" → "skill to invoke".
 | Schedule a recurring routine (flag ramp, nightly job) | `schedule` | Phase 6 |
 | Narrate what happened in the build | `claude-mem:timeline-report` | Phase 6 |
 | Build a queryable expert brain from the build's observation history | `claude-mem:knowledge-agent` | Phase 6 |
-| Search persistent memory for prior solutions before designing | `claude-mem:mem-search` | Phase 0 or wherever a "have we solved this?" question lands |
+| Search persistent memory for prior solutions before designing | Authorized memory indexes and handoffs, plus `claude-mem:mem-search` if enabled | Phase 0 or wherever a "have we solved this?" question lands |
 | Post-build skill ecosystem audit | `skill-review`, `skill-update`, `skill-writer` | Phase 7 |
 | Stale worktrees and branches | `git-post-merge-cleanup`, `sync-skills` | Phase 8 |
 

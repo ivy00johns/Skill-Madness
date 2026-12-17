@@ -1,13 +1,7 @@
 ---
 name: yagni-gate
-version: 1.0.2
-description: >-
-  A standing YAGNI ladder for a session: before any code, ask whether it needs
-  to exist, whether something present already does it, whether it can be one
-  line. Never lazy about validation, data-loss handling, security or
-  accessibility; persists until "stop yagni-gate". Use when code keeps getting
-  over-built. Trigger on "yagni mode", "stop over-building", "keep it minimal",
-  "ponytail".
+version: 1.0.3
+description: "Check scope for unnecessary complexity before building when YAGNI mode is on."
 requires_agent_teams: false
 requires_claude_code: false
 min_plan: starter

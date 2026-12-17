@@ -1,19 +1,14 @@
 ---
 name: code-review-agent
-version: 1.6.4
+version: 1.6.5
 disable-model-invocation: true
-description: >-
-  Review a diff, PR or files on two separate axes: Standards (repo conventions
-  and a code-smell baseline) and Spec (does it implement the issue or contract).
-  Finds the change itself (working tree, staged diff or PR) when none is pasted.
-  Read-only. Use for any code-review request. Trigger on "review this diff",
-  "review this PR", "code review", "does this follow our conventions".
+description: "Review diffs and PRs for spec compliance and code quality in separate passes."
 compatibility: "Read/shell host; native isolated Agent lanes when available, explicit sequential fallback otherwise"
 requires_agent_teams: false
 requires_claude_code: false
 min_plan: starter
 owns:
-  directories: []
+  directories: ["coordination/code-reviews/"]
   patterns: []
   shared_read: ["*"]
 allowed-tools: ["Read", "Write", "Grep", "Glob", "Bash", "Agent"]
@@ -23,7 +18,7 @@ spawned_by: []
 
 # Code Review Agent
 
-> **Invocation.** Explicitly invoked for a standalone, read-only review — **not** spawned by the orchestrator (build-time diff review is routed to the external `/code-review` CLI). Reads source and any contracts under `/contracts/` when present. Produces a structured review report. Owns: none (read-only review across all source).
+> **Invocation.** Explicitly invoked for a standalone, read-only review — **not** spawned by the orchestrator (build-time diff review is routed to the external `/code-review` CLI). Reads source and any contracts under `/contracts/` when present. Produces a structured review report. Return it inline unless the user requests a saved report. Only saved review reports belong under `coordination/code-reviews/`. Keep reviewed sources read-only.
 
 Review code for quality, correctness, security, and adherence to project conventions.
 

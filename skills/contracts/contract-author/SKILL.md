@@ -1,13 +1,7 @@
 ---
 name: contract-author
-version: 1.6.2
-description: >-
-  Generate machine-readable integration contracts (API, data layer, shared
-  types, events) before implementation starts. Use when writing OpenAPI or
-  AsyncAPI specs, Pydantic models, TypeScript interfaces, JSON Schema or
-  data-layer interfaces, or when the orchestrator needs contracts for a plan.
-  Trigger on "write the API contract", "define the shared types", "spec out the
-  endpoints".
+version: 1.6.3
+description: "Write integration contracts for APIs, data, events and shared types before implementation."
 requires_agent_teams: false
 requires_claude_code: false
 min_plan: starter

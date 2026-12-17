@@ -1,12 +1,7 @@
 ---
 name: madness
-version: 1.7.0
-description: >-
-  The front door to the toolkit: reads what you want, picks the right starting
-  skill (orchestrator, plan-builder, a loop, a role or workflow skill, or
-  skill-explorer) and launches it. Confirms before anything expensive. Use when
-  you don't know which skill to start with. Trigger on "/madness", "where do I
-  start", "which skill do I use", "route me", "kick this off".
+version: 1.8.1
+description: "Dispatch the right skill for a task when asked to start work or use /madness."
 requires_agent_teams: false
 requires_claude_code: false
 min_plan: starter
@@ -14,7 +9,7 @@ owns:
   directories: []
   patterns: []
   shared_read: ["skills/"]
-composes_with: ["skill-explorer", "orchestrator", "plan-builder", "loop-controller", "use-pxpipe", "skill-triage", "andon"]
+composes_with: ["skill-explorer", "design-studio", "orchestrator", "plan-builder", "loop-controller", "use-pxpipe", "skill-triage", "andon"]
 spawned_by: []
 ---
 
@@ -52,6 +47,18 @@ This is the deliberate counterpart to `skill-explorer`, which *names* a skill bu
 will not invoke it. `madness` is the active version: it names **and** launches.
 See "madness vs skill-explorer" below for when to use which.
 
+## Before routing
+
+Use the current request, project instructions and any authorized memory indexes already supplied.
+For work that depends on prior decisions, open only relevant entries. If recall is unavailable, use
+the latest handoff and verify against current files. Never infer permission from a saved preference.
+On a host without hooks, a user-configured checkout can supply the same indexes through
+`python3 hooks/lib/session_context.py /absolute/project` from the toolkit root.
+
+Distinguish the tool from the subject. “Use Andon” in a request to stress-test an app may mean
+Andon is the target. Route testing to `qe-agent` on a disposable instance. If a live write depends
+on which meaning was intended, resolve that ambiguity first.
+
 ## How a dispatch goes
 
 1. **Get the intent.** If invoked as `/madness <task>`, the argument is the
@@ -63,8 +70,7 @@ See "madness vs skill-explorer" below for when to use which.
    below. Route to the *front door*, not the leaf skill — `orchestrator`,
    `plan-builder`, and `loop-controller` each do their own internal routing, so
    handing off to them is enough. For the long tail the map doesn't cover, lean
-   on `skill-explorer`'s `references/routing-table.md` (the full intent->skill
-   table) rather than reinventing it here. Only when `SKILL_TRIAGE_ROUTE=1` is
+   on `skill-explorer`'s `references/routing-table.md` (examples only. Search the active catalog by task for missing entries) rather than reinventing it here. Only when `SKILL_TRIAGE_ROUTE=1` is
    set or the user asks for Jev this session, `skill-triage`'s `route` mode gives
    a probability-backed second opinion. It's a hint only; your judgment and the
    confirm gate still decide, and any non-zero exit (exit 4 = no key, empty
@@ -76,9 +82,8 @@ See "madness vs skill-explorer" below for when to use which.
 4. **Announce, then launch.** State the pick in one line — "This is a multi-agent
    build -> launching `orchestrator`." For an expensive route, end that line with
    a question and *wait* ("...that spins up a team and runs autonomously — go?").
-   For a cheap route, just invoke. Use the Skill tool (or the skill's trigger
-   phrase) to actually fire it — naming it without invoking is `skill-explorer`'s
-   job, not this one.
+   For a cheap route, just invoke. Invoke the available skill tool or read the installed SKILL.md and apply its
+   instructions directly. Without either, give the applicable steps and identify what remains unverified.
 
 5. **Hand off and get out of the way.** Once the target skill is active, let it
    drive. Don't narrate over it or duplicate its work.
@@ -99,7 +104,7 @@ run natively there and fall back to sequential or in-session modes elsewhere (se
 | Keep working until something is provably true — tests green, coverage target, contract met, queue drained, overnight/autonomous, "loop until" | `loop-controller` (it picks the specific loop + primitive) | expensive |
 | One concrete feature in an existing codebase (single-developer flow) | `feature-dev:feature-dev` (Claude-Code-native; else the matching role skill) | cheap->medium |
 | Build one component when you already know the role | the role skill (`backend-agent`, `frontend-agent`, `infrastructure-agent`, `db-migration-agent`, ...) | cheap->medium |
-| Design / rebuild / redesign a UI | `ui-brief` (then `frontend-design:frontend-design` on Claude Code, else `frontend-agent`) | cheap |
+| Design / rebuild / redesign a UI | `design-studio` for direction and `frontend-agent` for implementation. Use `ui-brief` for a brief alone or when studio is absent | cheap |
 | Author or audit an integration contract | `contract-author` / `contract-auditor` | cheap |
 | Review code, security, or deploy-readiness | `code-review-agent` / `security-agent` / `deployment-checklist` | cheap |
 | Anything about the skills themselves — create, audit, update, sync | `skill-writer` / `skill-review` / `skill-update` / `sync-skills` | cheap |

@@ -1,14 +1,7 @@
 ---
 name: lantern-design-profile
-version: 1.1.0
-description: >-
-  Write the design profile for a site in the lantern family (black water,
-  amber light, one generated character carrying the only light, one hero
-  moment): palette tokens, type scale, layout, motion and a graphics brief per
-  section, as a file a build loads. The site gets its own cast and copy; only
-  the styling language is shared. Use when a site should sit in the same
-  visual family as tryfathom.dev, or on "black water and amber light", "lantern-lit site",
-  "same family as the Fathom site".
+version: 1.1.1
+description: "Design a visual profile for a Lantern-family site before art or implementation."
 requires_agent_teams: false
 requires_claude_code: false
 min_plan: starter

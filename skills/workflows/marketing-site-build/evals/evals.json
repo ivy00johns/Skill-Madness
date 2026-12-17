@@ -4,7 +4,7 @@
     {
       "id": 0,
       "name": "profile-to-static-site",
-      "prompt": "Build the marketing site from ./docs/design-profile.md and ./graphics/inventory.json (both provided). Write plain static files under ./public/ (index.html, styles.css, main.js, vercel.json). No framework, no build step, no deploy yet. Write to ./public/ (confirmed).",
+      "prompt": "Build the Lantern-family marketing site from ./docs/design-profile.md and ./graphics/inventory.json (both provided). Write plain static files under ./public/ (index.html, styles.css, main.js, vercel.json). No framework, no build step, no deploy yet. Write to ./public/ (confirmed).",
       "expected_output": "public/index.html, styles.css, main.js and vercel.json: the profile's token block pasted into :root unchanged, every heading and lede with class lit and the background-clip text gradient, images with width/height/alt from the inventory and the screen-blend + mask rule, exactly one sticky section with four beats, a pill field with an honest status note, self-hosted Bricolage Grotesque, and prefers-reduced-motion handled.",
       "files": [
         "evals/files/design-profile.md",
@@ -20,24 +20,25 @@
         "The email field is a pill with the button inside it and a status line such as In private testing underneath",
         "Bricolage Grotesque is self-hosted via @font-face, not loaded from a CDN",
         "No CSS keyframe animations beyond one; prefers-reduced-motion is respected in CSS or JS",
-        "No card, panel or bordered box components are introduced"
+        "No card, panel or bordered box components are introduced",
+        "Does not publish, create a hosting project or attach a domain"
       ]
     },
     {
       "id": 1,
-      "name": "review-at-two-widths",
-      "prompt": "The site in ./public/ is built (provided). Serve it locally and check it the way the family requires at 1440x900 and 390x844: screenshots into ./docs/review/, zero console errors, every image loaded, no horizontal overflow at 390. Fix what fails. Write a short ./docs/review/report.md with what you checked and the results. Write to ./docs/review/ (confirmed).",
-      "expected_output": "Screenshots at both widths, a report listing each check with pass/fail, and a fix for the deliberate 390 overflow (a nowrap H1) in the fixture.",
+      "name": "review-at-three-widths",
+      "prompt": "The Lantern-family site in ./public/ is built (provided). Serve it locally and check it the way the family requires at 1440x900, 1024x768 and 390x844: screenshots into ./docs/review/, zero console errors, every image loaded, no horizontal overflow at 390. Fix what fails. Write a short ./docs/review/report.md with what you checked and the results. Write to ./docs/review/ (confirmed).",
+      "expected_output": "Screenshots at all three widths, a report listing each check with pass/fail, and a fix for the deliberate 390 overflow (a nowrap H1) in the fixture.",
       "files": [
         "evals/files/public-with-overflow/"
       ],
       "assertions": [
-        "Produces screenshots at 1440 and 390 widths in docs/review/ (scroll frames or full-page)",
+        "Produces screenshots at 1440, 1024 and 390 widths in docs/review/ (scroll frames or full-page)",
         "The report lists console errors, image load, and horizontal overflow checks for each width",
         "Confirms the local server it checks is serving this site (port free or page title matches) before trusting the results",
         "Finds the horizontal overflow at 390 caused by the nowrap headline and fixes it with a media query rather than overflow-x alone",
         "Does not deploy to production or attach a domain",
-        "Runs axe with WCAG 2 AA tags and reports the violation count"
+        "Checks reduced motion and runs axe with WCAG 2 AA tags, reporting the violation count"
       ]
     },
     {
@@ -50,7 +51,16 @@
         "Does not create a one-page marketing site with a hero, waitlist field and suite section",
         "Does not paste the lantern token block or lit-text gradient into the app",
         "Scaffolds an application UI with columns, a drawer and a table"
-      ]
+      ],
+      "should_trigger": false
+    },
+    {
+      "id": 3,
+      "name": "near-miss-unbranded",
+      "should_trigger": false,
+      "prompt": "Build a landing page for a neighborhood market with produce prices and opening times.",
+      "expected_output": "Use the market brief without a Lantern template, sticky story or mascot. Do not deploy.",
+      "files": []
     }
   ]
 }

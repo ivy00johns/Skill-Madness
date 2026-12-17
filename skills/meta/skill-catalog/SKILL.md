@@ -1,12 +1,7 @@
 ---
 name: skill-catalog
-version: 1.1.1
-description: >-
-  Keep the catalog in sync with disk: plugin.json's skills array and every
-  advertised skill count are derived by `scripts/catalog.sh --sync`, never
-  hand-edited. Use when adding, removing or renaming a skill, on mismatched
-  counts or a CI "catalog drift" failure, or to ask how many skills there are.
-  Trigger on "catalog drift", "skill count", "register the skill".
+version: 1.2.1
+description: "Sync catalog counts and plugin entries when skills change or listings drift."
 compatibility: Claude Code
 requires_claude_code: true
 requires_agent_teams: false
@@ -75,14 +70,11 @@ inside a skill's `scripts/node_modules/`. The scan is depth-bounded so those
 never inflate the count. (This is why the count used to read "52" locally after
 an `npm install` but "50" in CI — that bug is gone.)
 
-## You usually don't run it at all
+## Check before committing
 
-A `catalog-sync` pre-commit hook (`hooks/scripts/catalog-sync.sh`, registered in
-`hooks/hooks.manifest.json`) intercepts `git commit`. If — and only if — the
-catalog has drifted from disk, it runs `--sync` and **re-stages** the corrected
-files so the commit is self-consistent. On an in-sync repo it does nothing. So
-in practice: add your skill directory, commit, and the counts + manifest are
-already correct in that commit. The drift can't land.
+The `catalog-sync` hook reminds you to run `scripts/catalog.sh --check` when a direct
+`git commit` includes staged catalog inputs. It never runs checkout scripts,
+repairs files or stages changes.
 
 CI is the backstop: the "Installer + Catalog" job runs `catalog.sh --check`, so
 even a commit made outside Claude Code (a terminal commit with the hook profile
@@ -94,15 +86,15 @@ off) is caught before merge.
 
 1. Create `skills/<category>/<new-skill>/SKILL.md` (use the `skill-writer` skill
    to scaffold it correctly).
-2. Commit. The hook reconciles the manifest + counts into your commit. (Or run
-   `scripts/catalog.sh --sync` first if you want to see the changes before
-   committing.)
+2. Run `scripts/catalog.sh --sync`, update the README catalog row, then run
+   `scripts/catalog.sh --check`. Review the diff and stage only intended edits
+   when the user wants a commit.
 3. Run `sync-skills` to symlink it into `~/.claude/skills/` so it's available
    globally — see "Global availability" below.
 
 ### Remove or rename a skill
 
-Delete or rename the directory, then commit (or `--sync`). The reconciler drops
+Delete or rename the directory, then run `scripts/catalog.sh --sync` and update the README row. The reconciler drops
 the stale `plugin.json` entry and registers the new path; the counts fall or hold
 automatically. A rename is just a remove + add.
 
@@ -139,9 +131,7 @@ right?".
 - **Hand-adding a `plugin.json` `skills` entry.** Same problem, and easy to
   forget (that's the bug where a freshly-added skill silently never publishes).
   The reconciler registers it from disk.
-- **Committing with `--no-verify` or the hook profile off, then wondering why
-  CI fails on "catalog drift."** The check is there to catch exactly that. Run
-  `--sync` and recommit.
+- **Relying on the reminder to fix drift.** Run `--check` before committing.
 - **Bumping the total but not the per-category breakdown** (the curated
   `skills/workflows/ (N) — name, name, …` list in `CLAUDE.md`). The *counts*
   sync automatically; that one enumerated prose list is still curated by hand —
@@ -152,5 +142,5 @@ right?".
 
 - `scripts/catalog.sh` — the count + invariant engine (bash; the CI gate).
 - `scripts/sync-catalog-skills.py` — the `plugin.json` `skills` array reconciler.
-- `hooks/scripts/catalog-sync.sh` — the auto-fix-on-commit hook.
+- `hooks/scripts/catalog-sync.sh` — the read-only pre-commit reminder.
 - `contracts/installer/catalog-invariant.md` — the catalog-as-CI-invariant contract.

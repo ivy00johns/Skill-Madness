@@ -1,12 +1,7 @@
 ---
 name: self-healing-loop
-version: 1.1.2
-description: >-
-  Watch CI or production errors on a cadence; when an actionable error appears,
-  trace the root cause, fix it in a branch, verify the signal passes, and open a
-  PR. Never auto-deploys or auto-merges. Use for an unattended watcher over CI,
-  logs or alerts. Trigger on "watch the logs and fix errors", "self-heal CI",
-  "auto-fix the red build", "production error sweep".
+version: 1.1.3
+description: "Monitor CI or production for recurring errors and prepare bounded repairs."
 requires_claude_code: true
 min_plan: starter
 disable-model-invocation: true

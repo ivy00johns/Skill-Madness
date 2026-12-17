@@ -1,13 +1,7 @@
 ---
 name: orchestrator-task-loop
-version: 1.0.2
-description: >-
-  Outer loop over the Agent Teams shared task list: keep assigning the top
-  unblocked task to idle teammates and gating each completed task until every
-  task passes its TaskCompleted gate. Experimental, behind
-  CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS=1; falls back to the orchestrator
-  otherwise. Trigger on "drain the task board", "keep the team working until
-  done", "agent teams loop".
+version: 1.0.3
+description: "Dispatch remaining team tasks when a shared queue must drain under supervision."
 requires_claude_code: true
 requires_agent_teams: true
 min_plan: starter
@@ -57,6 +51,7 @@ default-FAIL predicate over the *whole* board, re-evaluated after every pass
 ("restart the streak"):
 
 **`DONE` ⟺ for every task `t` on the board:**
+
 1. `t.state == completed`, **and**
 2. `t` passed its `TaskCompleted` gate (last verdict PASS — a `completed` task whose gate is unrun or failed does **not** count), **and**
 3. every `b ∈ t.blockedBy` is itself `completed` and gate-passing (no dangling dependency), **and**

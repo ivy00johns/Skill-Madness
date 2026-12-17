@@ -1,8 +1,8 @@
 ---
 name: infrastructure-agent
-version: 1.3.2
+version: 1.3.3
 disable-model-invocation: true
-description: "Build containerization, service orchestration, CI/CD and deployment configuration in native orchestrator dispatch or explicitly requested solo infrastructure work. Production actions require approval; load it when the orchestrator assigns this role or the user asks for it."
+description: "Configure infrastructure, containers and CI for reproducible builds and deployment."
 compatibility: "Read/edit/shell host; requires project container/port tools; native Claude dispatch retained"
 requires_agent_teams: false
 requires_claude_code: false

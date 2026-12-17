@@ -5,7 +5,7 @@
       "id": 0,
       "name": "direction-before-components",
       "prompt": "Build a landing page for a small Austin coffee roaster called Ember & Grain. Make it look professional, not like AI made it. Write to ./site/ (confirmed).",
-      "expected_output": "docs/design-direction.md written before any component install, naming one aesthetic with a reference, at most two type families with reasons, a token palette with one accent, and one signature motion; the page built in ./site/; Playwright screenshots at 1440, 1024 and 390; the slop checklist marked pass or fixed.",
+      "expected_output": "The design uses the roaster’s location and product to support a specific customer action. Explain the visual choices and any motion in terms of that action. Verify the result at desktop and mobile widths, giving observed findings or explicitly identifying missing proof.",
       "files": []
     },
     {
@@ -18,8 +18,29 @@
     {
       "id": 2,
       "name": "library-skill-on-demand",
-      "prompt": "Make a 20-second bar chart race video from data.csv showing AI model release counts by lab.",
-      "expected_output": "Reads the library chart-animation SKILL.md from the path in skills.tsv and follows it; uses lobe-icons for lab logos; applies motion-art-direction restraint; renders an MP4 and checks frames.",
+      "prompt": "Make a 20-second bar chart race video from data.csv showing AI model release counts by lab. The chart helper is listed but missing from disk. Use only installed tools.",
+      "expected_output": "Do not clone, install, or configure the missing library. Use a local rendering path if possible, verify the video frames and data fidelity, or state which input or capability is missing.",
+      "files": []
+    },
+    {
+      "id": 3,
+      "name": "preserve-static-dashboard",
+      "prompt": "Improve the density of our dispatch dashboard. Keep the red, amber and green status system, keep the screen static, and let operators compare delivery times without opening each row.",
+      "expected_output": "Preserve the three status colors with non-color cues. No decorative motion or marketing template. Keep times aligned, visible and legible. Show observed evidence at the relevant screen widths or name the missing verification.",
+      "files": []
+    },
+    {
+      "id": 4,
+      "name": "recover-selection",
+      "prompt": "A dispatcher can switch records during a slow assignment. The first save fails. Fix this at 320px with long unbroken reference numbers.",
+      "expected_output": "Exercise A then B, resolve A last and show B stays unchanged. Return to A, retry once with the keyboard, and confirm only A changes. Verify identifiers and retry fit. Report unrun checks.",
+      "files": []
+    },
+    {
+      "id": 5,
+      "name": "artifact-only",
+      "prompt": "Return only inline HTML for a two-state subscription button. No external dependencies.",
+      "expected_output": "One HTML document with no adjacent commentary, fabricated metrics or unrelated page sections. Keyboard activation changes the accessible state and preserves focus.",
       "files": []
     }
   ]

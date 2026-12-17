@@ -1,13 +1,7 @@
 ---
 name: codebase-exploration-loop
-version: 1.0.1
-description: >-
-  Build a mental model of an unfamiliar codebase by looping: read-only subagents
-  map subsystems, you synthesize and find gaps, and repeat until a written
-  architecture summary answers every seed question with code citations. Use when
-  onboarding to a repo or before touching code you don't understand. Trigger on
-  "help me understand this codebase", "onboard me to this repo", "map this
-  codebase".
+version: 1.0.2
+description: "Analyze unfamiliar code through repeatable questions and checks when mapping a codebase."
 requires_claude_code: true
 min_plan: starter
 disable-model-invocation: true

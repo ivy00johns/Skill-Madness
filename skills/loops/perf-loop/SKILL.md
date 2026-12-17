@@ -1,13 +1,7 @@
 ---
 name: perf-loop
-version: 1.0.1
-description: >-
-  Optimize a metric under its budget: benchmark the whole set under fixed
-  conditions, fix the biggest hotspot, re-benchmark, until every measured path
-  is under target with no functional regression. Use for latency, throughput,
-  page-load, bundle-size, memory or test-speed targets. Trigger on "optimize
-  until under Nms", "get page load under budget", "shrink the bundle", "perf
-  loop".
+version: 1.0.2
+description: "Benchmark and optimize bottlenecks when a metric must meet a performance budget."
 requires_claude_code: true
 min_plan: starter
 disable-model-invocation: true

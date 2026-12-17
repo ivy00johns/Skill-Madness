@@ -1,12 +1,7 @@
 ---
 name: settings-consolidator
-version: 1.4.1
-description: >-
-  Merge every .claude/settings.local.json under the home directory into the
-  global one: dedupe permissions, collapse supersets, report by category. Also
-  bootstraps permissions for unattended sessions from a 350+ command baseline
-  with a deny list. Trigger on "consolidate settings", "merge permissions",
-  "stop prompting me", "autonomous mode", "overnight build setup".
+version: 1.4.2
+description: "Consolidate local Claude settings when merging per-project permissions."
 requires_agent_teams: false
 requires_claude_code: true
 min_plan: starter

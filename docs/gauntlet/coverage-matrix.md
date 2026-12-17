@@ -21,7 +21,7 @@ The **Must-fire** cell has three values. `yes` means the model must select the s
 | Skill | Phase | Legitimate trigger | Must-fire | Near-miss control (must not fire) |
 |---|---|---|---|---|
 | backend-agent | P3 | "implement the Fastify auction and ledger endpoints" | explicit | "explain how Fastify routing works" |
-| frontend-agent | P3 | "build the item, auction, and checkout pages" | explicit | "list React state libraries" |
+| frontend-agent | P3 | "build the item, auction, and checkout pages" | yes | "list React state libraries" |
 | infrastructure-agent | P3 | "write the Dockerfile, compose file, and CI workflow" | explicit | "what is CI?" |
 | db-migration-agent | P3 | "add the staged Postgres migration for the ledger tables" | explicit | "what is a migration?" |
 | qe-agent | P4 | "verify the build against the contracts and emit qa-report.json" | explicit | "write one unit test" |

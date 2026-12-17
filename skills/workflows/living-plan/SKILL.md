@@ -1,13 +1,7 @@
 ---
 name: living-plan
-version: 1.3.1
-description: >-
-  Set up the living-plan convention: START-HERE.md, a roadmap, the
-  REMAINING-WORK / COMPLETED-WORK / FUTURE ledger trio, and an intake loop so
-  reports become tracked work. If this project lacks those files, set them up
-  here rather than searching other repos. Trigger on "set up a living plan",
-  "stop my docs from rotting", "remaining/completed/future files", "sweep done
-  rows".
+version: 1.3.2
+description: "Set up a living roadmap and status documents for ongoing project planning."
 requires_agent_teams: false
 requires_claude_code: false
 min_plan: starter

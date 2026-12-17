@@ -1,13 +1,8 @@
 ---
 name: skill-review
-version: 1.4.1
+version: 1.4.2
 argument-hint: skill-name or 'all'
-description: >-
-  Audit skills for quality, consistency and triggering: 'all' for an ecosystem
-  scan (ownership conflicts, length outliers, weak triggers, dead references) or
-  one skill for a deep review. Writes a markdown report plus JSON for
-  skill-update. Use when asked to "audit skills", "review this skill", "which
-  skills under-trigger", "why didn't this skill fire".
+description: "Audit one skill or the full library for quality, routing and consistency."
 requires_agent_teams: false
 requires_claude_code: false
 min_plan: starter

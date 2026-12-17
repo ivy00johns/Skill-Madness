@@ -1,11 +1,7 @@
 ---
 name: git-commit
-version: 1.3.1
-description: >-
-  Conventional commit format, allowed types and branch naming for this repo. Use
-  when staging changes, writing a commit message, or creating or naming a
-  branch, and whenever you're about to run `git commit`. Trigger on "commit",
-  "commit this", "write a commit message", "new branch", "branch name".
+version: 1.3.2
+description: "Prepare a conventional commit when asked to commit changes or name a branch."
 requires_agent_teams: false
 requires_claude_code: false
 min_plan: starter

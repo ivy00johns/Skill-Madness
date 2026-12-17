@@ -170,6 +170,7 @@ Before parsing scores, validate the report conforms to the schema (scores are `{
 Gate rules:
 
 - `gate_decision.proceed = false` blocks the build
+- Require `PASS`, at least one passing test overall, and zero failures and skips across all suites. Count unexecuted required checks as skipped.
 - Blocked when: any CRITICAL blocker, `contract_conformance.score < 3`, `security.score < 3`
 - The orchestrator does NOT override the QE gate
 

@@ -1,8 +1,7 @@
 ---
 name: skill-audit
-version: 1.2.0
-description: |
-  Scan all skills (or a filtered subset) for consistency, quality issues, gaps, and ownership conflicts in bulk. Use this skill when auditing the full skill ecosystem, running a broad quality scan, checking for ownership overlaps across agents, finding inconsistencies between skills, doing a "health check" on all skills, or when someone says "audit skills", "scan all skills", "skill ecosystem health", "bulk review", or "what needs fixing". Not for single-skill deep dives — use skill-deep-review for that.
+version: 1.2.1
+description: "Audit the legacy skill catalog for consistency. Use skill-review for current audits."
 requires_agent_teams: false
 requires_claude_code: true
 min_plan: starter
@@ -52,6 +51,7 @@ Run these checks across all skills in scope. Use subagents to parallelize where 
 #### 2a. Frontmatter Consistency
 
 For every skill:
+
 - Required fields present (`name`, `version`, `description`)
 - Version is valid semver
 - Name matches directory name
@@ -63,6 +63,7 @@ Produce a table of violations.
 #### 2b. Ownership Conflict Detection
 
 For agent role skills only:
+
 - Collect all `owns.directories` declarations
 - Collect all `owns.patterns` declarations
 - Check for overlaps (two agents claiming the same directory)
@@ -74,6 +75,7 @@ Produce a conflict map.
 #### 2c. Description Quality Scoring
 
 For every skill:
+
 - Has action verb? (boolean)
 - Has ≥3 trigger contexts? (count)
 - Has keyword variants? (boolean)
@@ -85,6 +87,7 @@ Produce a ranked list from weakest to strongest descriptions.
 #### 2d. Progressive Disclosure Check
 
 For every skill:
+
 - SKILL.md body line count
 - Number of reference files
 - Are references linked from body?
@@ -94,6 +97,7 @@ For every skill:
 #### 2e. Cross-Skill Consistency
 
 Check for ecosystem-level issues:
+
 - `composes_with` references that point to non-existent skills
 - `spawned_by` references that point to non-existent skills
 - Circular `composes_with` chains (A→B→A)
@@ -103,6 +107,7 @@ Check for ecosystem-level issues:
 #### 2f. Coverage Gap Analysis
 
 Compare the skill inventory against the project's canonical documentation (`docs/architecture.md`, `CLAUDE.md`, and the orchestrator's File Ownership Map):
+
 - Are all roles described in the architecture doc implemented as skills?
 - Are all workflows the project depends on covered?
 - Any capabilities the orchestrator's playbook references but no skill exists for?

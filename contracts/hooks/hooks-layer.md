@@ -1,14 +1,14 @@
 # Contract: Hooks Layer (P0)
 
-**Version:** 1.1.0
+**Version:** 1.2.0
 **Status:** ACTIVE — authored by orchestrator for the AllTheSkills P0 build
 **Source plan:** `DeepResearch/The-Hive/ecc_deepdive/source-material/14-alltheskills-frontier.md` (P0)
 
-AllTheSkills ships zero hooks today. This contract defines a hooks layer that turns the orchestrator's *doctrine* (QA gate, formatting, profile injection) into *enforcement*, modeled on ECC's gated-hook design but built in the repo's own bash + python3 idiom. It is the binding interface every implementing/testing agent works from.
+This contract defines a hooks layer that turns the orchestrator's *doctrine* (QA gate, formatting, profile injection) into *enforcement*, modeled on ECC's gated-hook design but built in the repo's own bash + python3 idiom. It is the binding interface every implementing/testing agent works from.
 
 ## Scope
 
-In scope (P0): a canonical `hooks/` source tree, a `run-with-flags` wrapper with profile/disable gating, four high-value hooks (the qa-gate being the marquee), Claude Code emission via the installer, a lint check, and bats tests.
+In scope (P0): a canonical `hooks/` source tree, a `run-with-flags` wrapper with profile/disable gating, six hooks (the qa-gate being the marquee), Claude Code emission via the installer, a lint check, and bats tests.
 
 Out of scope (later phases): plan/apply install + profiles + content-hash install-state (P1), catalog-as-CI-invariant for skill counts (P1), skill-health telemetry (P2), pre-install skill supply-chain/injection scanner (P2). Do **not** build these here.
 
@@ -30,7 +30,9 @@ hooks/
 │   └── hook-flags.sh          # parses ATS_HOOK_PROFILE + ATS_DISABLED_HOOKS; is_enabled <id>
 └── scripts/
     ├── post-edit-format.sh        # PostToolUse(Edit|Write): format the edited file if a formatter exists
-    ├── session-start-profile.sh   # SessionStart: inject CLAUDE.md / .claude/profile.yaml summary (≤8 KB)
+    ├── session-start-profile.sh   # SessionStart: project instructions, profile and optional memory indexes
+    ├── catalog-sync.sh            # PreToolUse: remind about staged catalog inputs
+    ├── skill-usage.sh             # PostToolUse: record best-effort skill invocations
     ├── pre-commit-lint.sh         # PreToolUse(Bash git commit): run lint-skills.sh if skills changed; non-blocking warn
     └── qa-gate.sh                 # Stop/TaskCompleted: validate qa-report.json → BLOCK on gate failure  [MARQUEE]
         └── qa-gate-validate.py    # python3 stdlib validator + gate-rule evaluator (called by qa-gate.sh)
@@ -42,11 +44,15 @@ Two environment variables tune the whole graph (mirrors ECC's `ECC_HOOK_PROFILE`
 
 - `ATS_HOOK_PROFILE` ∈ `{minimal, standard, strict}`, default `standard`.
   - `minimal` → qa-gate only.
-  - `standard` → qa-gate + post-edit-format + session-start-profile.
+  - `standard` → qa-gate + post-edit-format + session-start-profile + catalog-sync + skill-usage.
   - `strict` → all hooks, and qa-gate treats a missing report as a BLOCK (see §3).
 - `ATS_DISABLED_HOOKS` → comma-separated hook ids to force-off (e.g. `post-edit-format,pre-commit-lint`).
 
 `lib/hook-flags.sh` exposes `is_enabled <hook-id>` returning 0/1 by combining the manifest's `profiles` array with the active profile and the disable list. `run-with-flags.sh <hook-id>` calls `is_enabled`; if disabled it prints nothing and `exit 0`; otherwise it execs `scripts/<hook-id>.sh`, passing stdin through unchanged.
+
+SessionStart shares a total of 8192 UTF-8 bytes across the available `CLAUDE.md`, `.claude/profile.yaml` and optional global and project `MEMORY.md` indexes. Only trusted memory indexes configured through `~/.claude/ats-memory.json` participate. The hook does not expand linked note bodies.
+
+The catalog hook reminds the user about staged catalog inputs on direct commits. It never runs checkout scripts, changes files or stages edits.
 
 ## 3. qa-gate (marquee) behavior
 
@@ -56,7 +62,9 @@ Invoked as a Claude Code **Stop** hook via `run-with-flags.sh qa-gate`.
 2. If no report found: `standard`/`minimal` → `ats_warn` + `exit 0` (allow); `strict` → block.
 3. Validate with `qa-gate-validate.py` against the required keys/types of `qa-report-schema.json` (schema_version, status, scores{correctness,completeness,code_quality,security,contract_conformance each {score,notes}}, test_results, blockers, issues, recommendations, gate_decision{proceed,reason}). A non-conformant report → block with a "report malformed" reason.
 4. Apply the **gate rules** (identical to the orchestrator's): BLOCK when any of —
-   - `gate_decision.proceed == false`
+   - `status` differs from `PASS` or `gate_decision.proceed == false`
+   - Any of the five declared suites reports a failure or skip. Record unexecuted required checks as skipped.
+   - No tests passed across those suites. Individual inapplicable suites may have all-zero counts.
    - any blocker with `severity == "CRITICAL"`
    - `scores.contract_conformance.score < 3`
    - `scores.security.score < 3`
@@ -65,7 +73,7 @@ Invoked as a Claude Code **Stop** hook via `run-with-flags.sh qa-gate`.
 7. **Bounded Stop reentry:** read `stop_hook_active` from the payload as a JSON boolean. If true, return control with `UNVERIFIED` on stderr and no block/allow certification, preventing an endless Stop loop. This is a host escape, not proof of success; the owner must repair the gate/report before treating the build as verified. Keep DV-1's no-read-from-TTY protection and all explicit hook-disable opt-ins.
 8. Blocking mechanism: emit the Claude Code Stop-hook block decision — print JSON `{"decision":"block","reason":"<why>"}` to stdout and `exit 0` (Claude Code's documented Stop-hook contract), and also write the human reason to stderr. Allowing → `exit 0` with no decision.
 
-The validator is unit-testable: `qa-gate-validate.py <report.json>` exits `0` (allow), `1` (block — prints reason to stdout), `2` (malformed/not-found/proof unavailable). `FAIL`/`BLOCKED` status blocks even if `gate_decision.proceed` is incorrectly true. `--strict` adds read-only Git/content binding checks; `--snapshot` emits only the current binding JSON.
+The validator is unit-testable: `qa-gate-validate.py <report.json>` exits `0` (allow), `1` (block — prints reason to stdout), `2` (malformed/not-found/proof unavailable). `PARTIAL`, `FAIL` or `BLOCKED` status blocks even if `gate_decision.proceed` is incorrectly true. `--strict` adds read-only Git/content binding checks; `--snapshot` emits only the current binding JSON.
 
 ### Producing strict evidence
 
@@ -82,7 +90,7 @@ Do not retrofit fresh hashes onto an old result: rerun verification after any so
 
 ## 4. Installer emission
 
-- **convert.sh**: add `convert_hooks_claude_code()` (called from `convert_claude_code` or `main`) that copies `hooks/` into `integrations/claude-code/hooks/` and generates `integrations/claude-code/hooks.json` in Claude Code settings-hook format, mapping events → `"$CLAUDE_PROJECT_DIR"/.claude/ats-hooks/run-with-flags.sh <id>`. Use the existing `write_file_from_stdin`/emit helpers and `ats_ok` logging.
+- **convert.sh**: add `convert_hooks_claude_code()` (called from `convert_claude_code` or `main`) that copies `hooks/` into `integrations/claude-code/hooks/` and generates `integrations/claude-code/hooks.json` in Claude Code settings-hook format, mapping events → `"$HOME"/.claude/ats-hooks/run-with-flags.sh <id>`. Use the existing `write_file_from_stdin`/emit helpers and `ats_ok` logging.
 - **install.sh**: copy the hooks tree to a **namespaced** target `~/.claude/ats-hooks/` (never the user's own hook dir), and write `integrations/claude-code/hooks.json` to `~/.claude/ats-hooks/hooks.json`. Do **not** auto-merge the user's `~/.claude/settings.json` — instead `ats_info` print the exact merge snippet and a one-line instruction. Non-destructive is mandatory (the user is remote; clobbering settings is unacceptable).
 - **Harness support matrix:** `claude-code` = full. All others (`copilot antigravity gemini-cli opencode cursor openclaw qwen kimi aider windsurf`) have no native lifecycle-hook system → **skip with an `ats_info "hooks: unsupported for <tool>"`** and record `unsupported` status. Do not fabricate hook support.
 
@@ -111,5 +119,6 @@ Mirror `tests/installer/` conventions (setup_file, mktemp, bash-3.2). Required c
 
 ## Changelog
 
+- 1.2.0 — Validate test outcomes, make catalog reminders read-only, dispatch installed hooks from home and bound optional memory index context.
 - 1.1.0 — UA-12 strict fail-closed enforcement, run/content/contract binding, JSON-only decisions and bounded Stop reentry; legacy standard/minimal report policy retained.
 - 1.0.0 — initial contract (orchestrator, P0 hooks layer).

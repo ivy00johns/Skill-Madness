@@ -1,12 +1,7 @@
 ---
 name: coverage-loop
-version: 1.0.1
-description: >-
-  Grow a test suite to a coverage target: find the lowest-covered meaningful
-  unit, add real behavior tests, re-measure, until coverage meets the target in
-  .claude/profile.yaml and the suite is green. Assertion-free tests and coverage
-  excludes count as findings. Use when coverage is below target. Trigger on
-  "raise coverage", "hit the coverage target", "get to N percent coverage".
+version: 1.0.2
+description: "Add tests for uncovered code until the requested coverage target is met."
 requires_claude_code: true
 min_plan: starter
 disable-model-invocation: true

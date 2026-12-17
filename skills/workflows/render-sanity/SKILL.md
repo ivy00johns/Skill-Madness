@@ -1,15 +1,16 @@
 ---
 name: render-sanity
-version: 1.2.4
-description: >-
-  Before-done visual sanity check for UIs that pass tests but break when
-  clicked: stale mock IDs, lone ? or undefined where data belongs, dead links,
-  Unauthorized shells. Apply it even without a browser or shell and report what
-  you can't check as BLOCKED. Use when a build wraps up or tests pass but the UI
-  looks broken. Trigger on "is it actually working", "broken pages", "dead
-  links".
-compatibility: Claude Code; requires Playwright MCP tools
-requires_claude_code: true
+version: 1.3.1
+description: "Check rendered screens for dead links, fake data and broken signed-in states."
+compatibility: Browser automation for live checks. Source-only review leaves live checks blocked.
+requires_claude_code: false
+execution_modes:
+  live:
+    requires: ["browser_automation"]
+    quality: equivalent
+  source-only:
+    requires: ["read_files"]
+    quality: degraded-safe
 requires_agent_teams: false
 min_plan: starter
 allowed-tools: ["Read", "Bash", "Glob", "Grep",

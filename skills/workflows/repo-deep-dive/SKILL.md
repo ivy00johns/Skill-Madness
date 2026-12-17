@@ -1,14 +1,9 @@
 ---
 name: repo-deep-dive
-version: 1.5.2
-description: >-
-  Deep dive an open-source repo: combine a deep-research markdown with hands-on
-  code analysis into a 12-14 document reference series, optionally compared
-  against a reference project. Use to analyze, reverse-engineer or document how
-  a project works. Trigger on "deep dive", "analyze this repo", "break down this
-  codebase", "how does this project work".
+version: 1.6.1
+description: "Analyze a repository for a deep dive into its architecture and implementation."
 requires_agent_teams: false
-requires_claude_code: true
+requires_claude_code: false
 min_plan: starter
 owns:
   directories: []
@@ -36,6 +31,13 @@ You were launched in a specific working directory for a reason: that repo is the
 - **"Compare against X" / "what can Y learn from this" is a lens, not a second target to find.** A deep dive may compare the target against a reference project, but that reference is the *framing goal*, not a repo you go looking for — and it never demotes the repo you're in to "the reference" and sends you elsewhere for "the real target." The repo you're in is the target; the comparison is what you do with it.
 
 The rule of thumb: the current repo is the target — state that assumption and proceed. Reserve a question for the one situation above; never a filesystem scavenger hunt.
+
+## Choose the deliverable
+
+For a read-only review, use the supplied question as the brief, trace the requested revision
+and report evidence, limitations and priorities inline. Skip vault discovery and file output.
+For a documentation series use the workflow below. With no agent tools, inspect subsystems
+sequentially. With no checkout, scope findings to the material actually supplied.
 
 ## What You Need
 
@@ -98,7 +100,7 @@ Read `references/parallelization.md` for: the subagent strategy across phases, h
 ## Anti-Pattern
 
 > **Forbidden:** Generating a deep dive into an unconfirmed location. Phase 0 may *propose* a detected vault as the default, but you still confirm before writing. Silently dropping a 12-doc series anywhere — default folder or detected vault — without confirmation wastes the user's time.
-
+>
 > **Forbidden:** Dropping the series into a detected knowledge vault but skipping Phase 5. An unlinked deep-dive folder inside a wiki is an orphan — if the target is a vault, integrate it (source/entity/concept/comparison pages + index + log) per the vault's own conventions.
 
 ## Final step: feed findings into the living plan

@@ -5,6 +5,13 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
+## At session start
+
+Follow [the shared session context steps](AGENTS.md#session-context). The optional
+`claude-mem` plugin is separate from file memory. Check both authorized indexes even
+when the plugin is disabled. Verify the actual source of installed skills before testing
+a local branch, especially when global links point at another clone.
+
 ## What This Is
 
 A multi-agent orchestration toolkit for Claude Code — 85 OSS-publishable skills in `skills/`. Skills are symlinked to `~/.claude/skills/` for global availability.

@@ -1,13 +1,7 @@
 ---
 name: migration-loop
-version: 1.1.2
-description: >-
-  Migrate an enumerated set of targets one per iteration: transform, verify the
-  suite stays green, checkpoint, mark done, until every target is migrated and a
-  grep for the old pattern returns zero. Use for codemods, framework or
-  test-runner swaps, API version bumps, renames across a repo. Trigger on
-  "migrate everything from X to Y", "run the codemod across the repo", "finish
-  the migration".
+version: 1.1.3
+description: "Migrate one target at a time when a repeatable change spans a known inventory."
 requires_claude_code: true
 min_plan: starter
 disable-model-invocation: true

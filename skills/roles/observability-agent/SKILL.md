@@ -1,8 +1,8 @@
 ---
 name: observability-agent
-version: 1.3.3
+version: 1.3.4
 disable-model-invocation: true
-description: "Set up logging, tracing, monitoring, metrics and alerting in native orchestrator dispatch or explicitly requested solo instrumentation work. Preserve business-logic ownership; load it when the orchestrator assigns this role or the user asks for it."
+description: "Instrument services for logs, metrics, tracing and alerts."
 compatibility: "Read/edit/shell host; requires project instrumentation tools; native Claude dispatch retained"
 requires_agent_teams: false
 requires_claude_code: false

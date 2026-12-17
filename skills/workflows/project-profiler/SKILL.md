@@ -1,8 +1,7 @@
 ---
 name: project-profiler
-version: 1.2.0
-description: |
-  Analyze a codebase and generate a project profile (CLAUDE.md + profile.yaml) so agents have shared context. Use when onboarding a new project, generating CLAUDE.md, or profiling tech stack and conventions. Trigger on: "profile this project", "generate CLAUDE.md", "onboard this codebase", "describe this repo", "set up this repo for agents", "scan the codebase for me".
+version: 1.2.1
+description: "Analyze a codebase for a reusable project profile and local conventions."
 requires_agent_teams: false
 requires_claude_code: true
 min_plan: starter

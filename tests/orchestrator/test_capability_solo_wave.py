@@ -135,10 +135,11 @@ def test_sequential_execution_reference_and_schema():
     assert "Distinguish grep errors from zero matches" in mig_text
     assert "Freeze verifier, config, and test assertions" in mig_text
 
-    # Verify contract-author v1.6.0
+    # Check the portable behavior across releases.
     ca_doc = REPO_ROOT / "skills" / "contracts" / "contract-author" / "SKILL.md"
     ca_text = ca_doc.read_text(encoding="utf-8")
-    assert "version: 1.6.1" in ca_text
+    assert parse_frontmatter(ca_doc)["requires_claude_code"] is False
+    assert "Explicit solo:" in ca_text and "freeze them before writing application code" in ca_text
     assert "skip contracts" not in ca_text
 
 
