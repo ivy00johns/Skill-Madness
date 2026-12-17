@@ -1,0 +1,4 @@
+(version 1)
+(allow default)
+(deny file-write*)
+(allow file-write* (subpath (param "CELL")) (literal "/dev/null"))
