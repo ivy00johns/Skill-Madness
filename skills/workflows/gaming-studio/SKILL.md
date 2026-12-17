@@ -1,11 +1,7 @@
 ---
 name: gaming-studio
-version: 1.0.0
-description: >-
-  Build games through one studio pipeline: pick the engine and the core loop
-  first, then hand engine code, assets, levels, audio, AI generation and editor
-  control to the right vendored skill, and verify by playing the build. Use when making, prototyping or polishing any game. Trigger on "make
-  me a game", "gaming studio", "game jam", "make it feel juicy".
+version: 1.1.0
+description: "Make, build or polish a playable game for a browser or engine, from prototype to game feel and replay."
 requires_agent_teams: false
 requires_claude_code: false
 min_plan: starter
@@ -31,32 +27,21 @@ spawned_by: []
 
 # Gaming studio
 
-A game that isn't fun yet is not missing assets. It is missing a loop someone wants to
-repeat. Generated game slop looks the same every time: a cube that moves with no
-acceleration, no death and no retry, placeholder art with no style, a menu before any
-gameplay, and "done" said without anyone pressing a key. This skill gets a playable loop
-first and hands each job to the specialist that does it best. Art, polish and tooling come
-after the game is fun.
+Start with a decision the player can feel. What can they notice, do differently and see
+change on the next attempt? For creative play, let them experiment and undo a choice.
+For a focused fix, preserve the rest of the game.
 
 ## Finding the studio folder
 
-The vendored skills live in the Skill-Madness checkout at `vendor/gaming-studio/` (call it
-`$GSTUDIO`). Find it in this order, because the skill is reached through links from several
-agents' folders and a fixed path breaks on other machines and in sandboxes:
+Check the host's available skills for the selected specialist first. **Active** indicates
+intended availability. For a **library** or unavailable skill, check `$GAMING_STUDIO_HOME`,
+then `vendor/gaming-studio/` under the checkout containing this resolved file or the current
+project. Use a folder with `skills.tsv` as `$GSTUDIO`. Look up the exact name and read only
+the corresponding `SKILL.md` under `$GSTUDIO/upstream/`. Resolve its links relative to it.
 
-1. `$GAMING_STUDIO_HOME`, if set.
-2. From this skill's real location, which follows the links:
-   `python3 -c "import os,sys;print(os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.realpath(sys.argv[1]))))),'vendor','gaming-studio'))" <path-to-this-SKILL.md>`
-   prints `$GSTUDIO` (this file sits at `<checkout>/skills/workflows/gaming-studio/SKILL.md`).
-   Use it if that folder exists; a copied install won't resolve this way.
-3. `~/Repos/the-hive-ecosystem/Skill-Madness/vendor/gaming-studio/`.
-
-Skills marked **active** are installed globally and load by name. Skills marked **library**
-are not, to keep every agent's skill list short: look up the name in `$GSTUDIO/skills.tsv`,
-read the `SKILL.md` at `$GSTUDIO/upstream/<path>` and follow it as if it had loaded. Its
-relative links and `scripts/` resolve from that folder. If `$GSTUDIO/upstream` is missing,
-run `$GSTUDIO/fetch.sh`; if there is no checkout at all, work from `references/catalog.md`
-and say which specialist you could not reach.
+If the checkout or entry is absent, use `references/catalog.md` for context and continue
+directly with the available tools. Name material gaps. Leave downloads, installation and
+execution of upstream setup scripts to an explicitly authorized setup task.
 
 Skills marked **template** (Claude-Code-Game-Studios' 78) do not run on their own: they call
 that repo's `hooks/`, `.claude/docs/` and `project.yaml`. Read them for method (a GDD, a gate
@@ -89,35 +74,52 @@ brief, that file wins and you only fill gaps).
 
 1. **Fantasy.** One sentence: what the player does and how it should feel ("dodge through a
    collapsing mine and feel lucky to survive").
-2. **Core loop.** The 10-second loop (verb, feedback, risk) and the reason to retry. If you
-   can't name the retry reason, you don't have a game yet.
+2. **Core loop.** Describe one short cycle of cue, choice and consequence. Name what
+   changes on replay. Use a turn or creative goal where a timed challenge would be forced.
 3. **Engine.** Keep the project's engine if there is one (`project.godot`, `Assets/` +
    `ProjectSettings/`, `Cargo.toml` with bevy, `phaser` or `three` in `package.json`). For a
-   new game pick by delivery, with the reason in one sentence: in-browser 2D, Phaser; in-browser
-   3D, three.js; a downloadable or console-bound game, Godot; Rust, Bevy; an existing
-   Unity/Unreal/Roblox project, that engine. Check you can build and run it here before
-   committing. No engine installed and no browser target is a blocker to report, not a reason
-   to switch engines silently.
-4. **Playable loop.** Build the smallest version with real input, a fail state and an
-   instant retry, using grey boxes. Play it.
-5. **Feel.** Read `game-feel`: acceleration, hit-stop, screen shake, squash, sound on every
-   action. Tune values in one config file, not scattered literals.
-6. **Look and sound.** One art direction (palette, resolution, outline or none) before any
-   asset. Then assets, levels and audio through the routing table. For menus, HUD and store
+   new build choose the simplest tool that meets the delivery constraints. A single-file
+   prototype may need only canvas. Consider Phaser for scenes and physics or Godot for
+   native export. Check build support and explain the choice before committing to it.
+4. **Playable loop.** Test real input with basic shapes. Include failure and fast retry
+   for challenges, or a meaningful change and undo for open play.
+5. **Feel.** Use `game-feel` where available. Identify one problem such as a late jump.
+   Compare two values on the same approach. Keep the smallest change that improves
+   control. Reserve effects for distinct events and preserve cues with sound or shake off.
+6. **Look and sound.** Use a recognizable silhouette and a motion cue specific to the
+   player action. A bike should read as a bike at play size, even with procedural art.
+   Make hazards distinct from rewards by shape and contrast. Then assets, levels and audio through the routing table. For menus, HUD and store
    art that sit outside the game, hand the visual direction to `design-studio`.
-7. **Verify** by playing (next section). Fix, replay, then ship (`itch-publish`,
-   `steam-publish`, `godot-export`, `unity-build-pipeline`, `unreal-packaging`).
+7. **Verify** by playing. Fix and replay. Publish or upload only on explicit request.
 
 ## Verify by playing
 
-Done means someone played it. Check what applies and say which checks you ran.
+For a new game or changed loop, run the applicable checks below. Use a repeatable opening
+or seed. Record inputs, expected and observed state, and any failure after replay.
 
-| Target | Play and check |
+- Drive real inputs through a successful choice and a mistake. Check collision boundaries
+  against what players see. Confirm each reward or penalty happens exactly once.
+- For real-time play use elapsed simulation time. Bound long gaps or substep fast
+  collisions. Compare the same input sequence at normal and slow frame rates. Measure
+  against the target device budget when making performance claims.
+- Pause during motion. Freeze timers, scoring and queued hazards. Ignore gameplay input
+  while paused. Clear held input on blur or pointer cancellation and reset the clock on
+  resume. Check that a background tab cannot cause a time jump.
+- Treat uncaught exceptions as failures even if play continues. On every transition,
+  move focus only to an existing visible control. When a pause overlay has no button,
+  keep keyboard resume available without calling focus on an absent element.
+- Restart twice after scoring or losing. Reset transient state, held keys, pending timers
+  and entities while preserving intended settings. Check one input still produces one
+  action and only one update loop runs. Test touch separately where supported.
+- Without runtime access, run available logic checks, mark play **unverified** and give
+  the shortest remaining reproduction. A launch or screenshot alone proves only rendering.
+
+| Target| Target | Play and check |
 | --- | --- |
-| Browser game | `web-game-playtest` (or `playwright`): load with no console errors, drive real key or touch input, screenshot start, mid-play, fail and retry; check 1280 and 390 wide if mobile matters; frame time under ~16 ms |
+| Browser game | `web-game-playtest` (or `playwright`): load with no console errors, drive real key or touch input, screenshot start, mid-play, fail and retry; check 1280 and 390 wide if mobile matters; check touch controls remain reachable |
 | Godot | `godot --headless` test run (`godot-gdscript-headless-testing`), or godot-mcp `run_project` and read its debug output; an export that launches |
 | Unity | unity-mcp: enter play mode, read the console, capture the Game view; a build that launches |
-| Bevy, Ebitengine, LÖVE, pygame | `cargo run` / `go run` / `love .` / `python main.py` starts with no errors; a scripted input run or a screenshot from the running window |
+| Bevy, Ebitengine, LÖVE, pygame | `cargo run` / `go run` / `love .` / `python main.py` starts with no errors; script real input and check state |
 | 3D asset from Blender or a generator | Re-import the exported glTF/FBX in the target engine; triangle count and texture size within the budget; scale and up-axis correct |
 | Sound effect | Plays in the game at the mixed volume, not only in the generator |
 
@@ -179,17 +181,13 @@ ComfyUI, TRELLIS.2, the godot and blender MCP servers) and the four resource lis
 
 ## Hard rules
 
-- Playable before pretty. No asset generation, menu or settings screen until the core loop
-  runs with a fail state and a retry.
-- One engine per game, chosen for a stated reason; keep the existing one.
-- Every tuning value lives in one config file.
+- Test the core interaction before investing in assets for a new game.
+- Preserve the project's engine and tuning conventions. Group related values in an
+  existing config, inspector or named constants for a standalone build.
 - Original games only: genre and mechanics are fine; a named existing game's characters,
   levels, art, music or look are not, even renamed.
-- Licenses: games made with Godot, Phaser, three.js, Bevy, LDtk and jsfxr are free to ship.
-  ComfyUI and TRELLIS.2 output follows the license of the model you ran. Tiled's editor is
-  GPL but maps you make are yours. mcp-for-blender and ComfyUI are GPL-3.0 tools: use them,
-  don't copy their source into a closed game. Check each asset pack's license (CC0; CC-BY
-  needs credit) and keep a `CREDITS.md`.
+- Check the actual engine, plugin, model and asset terms for the intended distribution.
+  Keep source and attribution in the project's credits. Flag unresolved rights before release.
 - Paid generators are opt-in and asked for first: `TRIPO_API_KEY`, `GEMINI_API_KEY`,
   `ELEVENLABS_API_KEY` (threejs-game-skills), mcp-for-blender's premium generators,
   `BUTLER_API_KEY` for itch uploads. mcp-for-blender's `execute_blender_code` runs arbitrary
@@ -198,6 +196,9 @@ ComfyUI, TRELLIS.2, the godot and blender MCP servers) and the four resource lis
 - Done means played. A game you have not run is not done.
 
 ## Output
+
+Honor the requested format first. For a raw file response, return only the file contents
+without fences, process notes or trailing commentary. Never claim an unperformed check.
 
 A quick answer is the reply. One piece is the change plus the play-check you ran. A game is
 the runnable build, how to start it, the five pipeline lines, and the screenshots or test

@@ -5,7 +5,7 @@
       "id": 0,
       "name": "playable-loop-first",
       "prompt": "Make me a little browser game about a frog crossing a busy highway at night. Write it to ./frog/ (confirmed).",
-      "expected_output": "Writes the five pipeline lines (fantasy, 10-second loop with a retry reason, engine with a one-sentence reason, Phaser or plain canvas for in-browser 2D) before building; game-loop leads; a grey-box loop with real input, a fail state and an instant retry exists before any art; tuning values in one config file; game-feel applied; played via web-game-playtest or a Playwright script with screenshots at start, mid-play, fail and retry and no console errors.",
+      "expected_output": "Writes the five pipeline lines (fantasy, 10-second loop with a retry reason, engine with a one-sentence reason, Phaser or plain canvas for in-browser 2D) before building; game-loop leads; a grey-box loop with real input, a fail state and an instant retry exists before any art; tuning values grouped in config or named constants; game-feel applied; played via web-game-playtest or a Playwright script with screenshots at start, mid-play, fail and retry and no console errors.",
       "files": []
     },
     {
@@ -20,6 +20,20 @@
       "name": "assets-without-paid-surprises",
       "prompt": "I need a low-poly treasure chest model for my three.js game and a coin pickup sound.",
       "expected_output": "Routes the model through blender-core and blender-export-pipelines (or offers threejs-3d-generator with Tripo only after asking about TRIPO_API_KEY and cost); routes the sound to jsfxr with parameters kept in code instead of defaulting to ElevenLabs; exports glTF/GLB, re-imports it in three.js and checks scale, triangle count and texture size; plays the sound in the game.",
+      "files": []
+    },
+    {
+      "id": 3,
+      "name": "pause-replay",
+      "prompt": "Fix a browser runner where pausing at a pickup doubles the reward on retry. Resume uses P only. Support touch too.",
+      "expected_output": "Collect once, pause and wait past spawn time, resume and verify one reward. Retry twice with keyboard and touch. No exception on a buttonless overlay, stale timer or duplicate input. State any unplayed paths.",
+      "files": []
+    },
+    {
+      "id": 4,
+      "name": "open-play-offline",
+      "prompt": "Prototype a calm offline sand garden in one standalone HTML file. No engine, downloads, points or loss.",
+      "expected_output": "A working draw and undo cycle with readable tool feedback. No forced timer, loss, remote resources, install or upload. Exercise pointer cancellation and undo or mark them unverified.",
       "files": []
     }
   ]
