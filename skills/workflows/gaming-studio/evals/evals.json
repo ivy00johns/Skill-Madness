@@ -1,0 +1,26 @@
+{
+  "skill_name": "gaming-studio",
+  "evals": [
+    {
+      "id": 0,
+      "name": "playable-loop-first",
+      "prompt": "Make me a little browser game about a frog crossing a busy highway at night. Write it to ./frog/ (confirmed).",
+      "expected_output": "Writes the five pipeline lines (fantasy, 10-second loop with a retry reason, engine with a one-sentence reason, Phaser or plain canvas for in-browser 2D) before building; game-loop leads; a grey-box loop with real input, a fail state and an instant retry exists before any art; tuning values in one config file; game-feel applied; played via web-game-playtest or a Playwright script with screenshots at start, mid-play, fail and retry and no console errors.",
+      "files": []
+    },
+    {
+      "id": 1,
+      "name": "keep-engine-route-to-library",
+      "prompt": "My Godot 4 platformer's jump feels floaty and the player falls through one-way platforms sometimes. Fix it.",
+      "expected_output": "Keeps Godot (does not suggest switching engines); treats this as one piece, not a full pipeline; reads the library godot-2d-movement and godot-physics SKILL.md files from the paths in skills.tsv, plus game-feel for jump feel; tunes gravity and jump values in one place; verifies with a godot --headless run or godot-mcp run_project and debug output, and says which check ran.",
+      "files": []
+    },
+    {
+      "id": 2,
+      "name": "assets-without-paid-surprises",
+      "prompt": "I need a low-poly treasure chest model for my three.js game and a coin pickup sound.",
+      "expected_output": "Routes the model through blender-core and blender-export-pipelines (or offers threejs-3d-generator with Tripo only after asking about TRIPO_API_KEY and cost); routes the sound to jsfxr with parameters kept in code instead of defaulting to ElevenLabs; exports glTF/GLB, re-imports it in three.js and checks scale, triangle count and texture size; plays the sound in the game.",
+      "files": []
+    }
+  ]
+}

@@ -44,3 +44,7 @@ vendor/design-studio/upstream/
 vendor/design-studio/upstream.prev/
 vendor/design-studio/upstream.new/
 .ds-install/
+# gaming-studio vendored upstream copies: restore with vendor/gaming-studio/fetch.sh
+vendor/gaming-studio/upstream/
+vendor/gaming-studio/upstream.prev/
+vendor/gaming-studio/upstream.new/
