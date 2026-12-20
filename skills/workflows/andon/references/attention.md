@@ -3,7 +3,9 @@
 Checked against the Andon commit in `andon-pin.json` (`apps/server/src/instances/routes.ts`). This API is served by the
 portable backend (`apps/server`) and is what the board's **Needs you** inbox and the desktop app use. (The org-scoped
 `GET /api/v1/attention/items` in Andon's `docs/reference/api.md` is a different, raw list; use the one below.) It exists for what the
-CLI can't do: `use-andon`'s `needs-you.md` covers reading the board and replying or retrying from the CLI.
+CLI can't do. The CLI now reads Needs you (`andon needs`), answers a room's question (`andon room answer`), decides
+review findings (`andon decide`) and dismisses items (`andon dismiss`); `use-andon` covers those. Check `andon --help`
+before reaching for this API.
 
 An **attention item** is anything waiting on the human: a question a run asked, a tool permission it requested, a
 failed run, a PR problem, an output to review, or a run that ran out of usage credits. Andon exists so the person is
@@ -94,8 +96,9 @@ conversation. A general "handle my attention items" covers `snooze`; it does not
 ## A room's questions
 
 A room's agent asks the person through the room: its questions and decisions wait in the room's Decisions and show in
-Needs you on the room's card. Answer those in the room, on the board; give the person the card link and, when you
-have one, your recommendation.
+Needs you on the room's card. `andon room <KEY>` lists them with their options and `andon room answer <KEY> <Q>`
+answers one as the person: show the question and the answer and wait for a yes first. Give the person the card link
+and, when you have one, your recommendation.
 
 ## Without the API
 
