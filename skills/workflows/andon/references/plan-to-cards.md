@@ -101,7 +101,7 @@ python3 skills/workflows/andon/scripts/push_cards.py cards.json --send
   ask for it in the chat or print it.
 - No token, but the agent is here: `andon add` captures as the person who enrolled the machine and needs none. Add
   each card with the notes the dry run printed (`andon add "<title>" -n "$(cat <notes file>)" -t <project> -p <initiative>
-  -r <recipe> --json`), in the dry run's order, putting each new key into the later cards' "Depends on".
+  -r <recipe> --idea --json`), in the dry run's order, putting each new key into the later cards' "Depends on".
 - `400`: a project, initiative, recipe or template name matches nothing; the error says which and lists the real
   names. Fix `cards.json` and `--send` again to resume.
 - `401`: the token is wrong or for another board (a token belongs to one board). `429`: over 30 a minute; wait a
@@ -118,11 +118,14 @@ links (or `andon list -p <initiative> --json`) to show the person the keys.
   dependencies are done. A `"group": "new"` push ships as one PR and runs its cards in order by itself.
 - Start one with the card's **Run** button, or `andon run <KEY>` (`andon run "<group name>"` for a group). Nothing
   starts a card because it reached Ready. Ask before starting runs the person didn't ask to start.
+- **In a project with initiative rooms** (`initiatives.md`), `andon run <KEY>` on a card with no room opens a side room
+  for it. Fork the initiative's room instead and name the card keys in the fork's first message, so the work happens
+  under the initiative, on the person's machine.
 
 ## When a room is the better fit
 
 **Start work** on the board turns one sentence into a room whose agent plans the work, splits it into tasks, hands
 them to runs and follows them through review and merge. Use it when the person wants Andon's own plan rather than
 this one. The room's agent gives each task its own skills, from what the task's machine has and the repository's own;
-tell it which Skill-Madness skills to prefer if they matter. Nothing here
-can start a room.
+tell it which Skill-Madness skills to prefer if they matter. In a project with initiative rooms, that room is a fork
+of the initiative's room (`initiatives.md`); elsewhere, `andon add` without `--idea` opens a room for the card.

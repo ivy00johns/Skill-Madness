@@ -1,7 +1,7 @@
 {
-  "commit": "621bd41d",
-  "date": "2026-12-03",
-  "installed_agent": "2026.1203.164419",
+  "commit": "adda3414",
+  "date": "2026-12-25",
+  "installed_agent": "2026.1219.202043",
   "watched": [
     "apps/agent/src/cli.ts",
     "apps/agent/src/andon-skill.ts",
@@ -18,6 +18,9 @@
     "packages/shared/src/card-brief.ts",
     "packages/shared/src/template.ts",
     "apps/agent/src/recipes-skill.ts",
-    "deploy/compose/README.md"
+    "deploy/compose/README.md",
+    "docs/guide/initiatives.md",
+    "docs/guide/standing-rooms.md",
+    "docs/internal/specs/forked-rooms.md"
   ]
 }
