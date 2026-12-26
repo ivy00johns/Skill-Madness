@@ -1,6 +1,6 @@
 {
-  "commit": "b8d5c0ee",
-  "date": "2026-12-20",
+  "commit": "adda3414",
+  "date": "2026-12-25",
   "installed_agent": "2026.1219.202043",
   "watched": [
     "apps/agent/src/cli.ts",

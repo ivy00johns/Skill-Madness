@@ -91,7 +91,8 @@ app) can read and act.
 | `dismiss`             | any item                  | hides it for good                                                          | Ask                             |
 
 "Confirm first" means: put the exact item and action in front of the person and wait for a yes in this
-conversation. A general "handle my attention items" covers `snooze`; it does not cover `allow` or `merge`.
+conversation. An instruction that already names the item and the answer is that yes, once you have checked the item
+still asks exactly that. A general "handle my attention items" covers `snooze`; it does not cover `allow` or `merge`.
 
 ## A room's questions
 

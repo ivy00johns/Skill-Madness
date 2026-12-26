@@ -47,7 +47,14 @@
       "id": 7,
       "name": "whose-machine-runs-it",
       "prompt": "all the initiative rooms on our andon board belong to Dave. if I start work in one of them does it run on his machine?",
-      "expected_output": "Triggers andon. Explains: Start work into Dave's room leaves an idea in its Next that runs on Dave's machine only once he takes it on; a fork is the person's own and runs on their machine; andon add opens a side room. Recommends forking.",
+      "expected_output": "Triggers andon. Explains: Start work into Dave's room leaves an idea in its Backlog that runs on Dave's machine only once he takes it on; a fork is the person's own and runs on their machine; andon add opens a side room. Recommends forking.",
+      "files": []
+    },
+    {
+      "id": 8,
+      "name": "fork-and-brief-from-the-cli",
+      "prompt": "start on the flaky tmux reconnect bug in andon, it belongs to the Machines initiative. here's the repro: sleep the mac mid-turn, wake it, the room never reattaches",
+      "expected_output": "Checks andon forks Machines, forks with andon fork Machines \"<purpose>\" from the CLI, then sends the repro as the fork's first message with andon comment <fork KEY> \"@agent \u2026\" (tagged, or the agent never hears it). Gives the key and link. Doesn't use the browser or open a side room.",
       "files": []
     }
   ]
